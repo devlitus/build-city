@@ -23,8 +23,12 @@ function nuevo(reloj = 1000) {
 
 /** Documento v1: sin los campos opcionales que v2 garantiza. */
 function textoV1(estado: EstadoJuego, extra: Record<string, unknown> = {}): string {
-  const { pausarEnPlano: _p, nivelRegadera: _n, caminos: _c, vallas: _v, ...resto } = estado
-  const viejo = { ...resto, versionFormato: 11, ...extra }
+  const nuevos = ['pausarEnPlano', 'nivelRegadera', 'caminos', 'vallas']
+  const viejo = Object.fromEntries(
+    Object.entries({ ...estado, versionFormato: 11, ...extra }).filter(
+      ([k]) => !nuevos.includes(k),
+    ),
+  )
   return JSON.stringify({
     formato: 'raices3d-partida',
     version: 1,
