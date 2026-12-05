@@ -1,5 +1,6 @@
 import type { PerspectiveCamera } from 'three'
 import type { FuncionAltura } from '../terreno/altura'
+import { movimientoVertical, sensibilidadEfectiva } from '../../juego/ajustes'
 import { DATOS_CAMARA, type DatosCamara } from './camara-datos'
 import {
   alturaMinimaCamara,
@@ -14,6 +15,8 @@ import type { Pose } from './transicion'
 export interface CamaraPlano {
   /** Si es `false` ignora el ratón y no toca la cámara. */
   habilitada: boolean
+  /** Ajustes del ratón: factor sobre la sensibilidad base e inversión del eje vertical. */
+  fijarRaton(factor: number, invertir: boolean): void
   /** Coloca el objetivo (sobre el terreno) y el giro al entrar en Modo Plano. */
   entrar(pies: Punto3, yaw: number): void
   /** Pose actual (posición y punto mirado), sin tocar la cámara. */
@@ -36,6 +39,8 @@ export function crearCamaraPlano(
 ): CamaraPlano {
   const cfg = datos.plano
   let habilitada = false
+  let sensibilidad = datos.sensibilidad
+  let invertir = false
   let objetivo: Punto3 = { x: 0, y: 0, z: 0 }
   let yaw = 0
   let inclinacion = cfg.inclinacion.inicial
@@ -66,11 +71,11 @@ export function crearCamaraPlano(
   }
   const alMover = (e: PointerEvent): void => {
     if (!habilitada || !girando) return
-    yaw = aplicarGiro(yaw, e.movementX, datos.sensibilidad)
+    yaw = aplicarGiro(yaw, e.movementX, sensibilidad)
     inclinacion = aplicarInclinacion(
       inclinacion,
-      e.movementY,
-      datos.sensibilidad,
+      movimientoVertical(e.movementY, invertir),
+      sensibilidad,
       cfg.inclinacion.min,
       cfg.inclinacion.max,
     )
@@ -93,6 +98,10 @@ export function crearCamaraPlano(
   elemento.addEventListener('contextmenu', alMenuContextual)
 
   return {
+    fijarRaton(factor, invertirEje) {
+      sensibilidad = sensibilidadEfectiva(datos.sensibilidad, factor)
+      invertir = invertirEje
+    },
     get habilitada() {
       return habilitada
     },

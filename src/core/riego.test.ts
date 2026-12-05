@@ -169,6 +169,21 @@ describe('crecimiento diario', () => {
     expect(vista(r.estado)).toMatchObject({ marchita: true, diasSinAgua: 3, dias: 0 })
     expect(r.eventos).toContainEqual({ tipo: 'planta-marchita', x: 50, y: 51, cultivo: 'rabano' })
   })
+  it('emite cultivo-listo solo la noche en que la planta regada madura', () => {
+    const total = diasHastaMadurar(CONFIG_CULTIVOS.cultivos.rabano)
+    const listo = { tipo: 'cultivo-listo', x: 50, y: 51, cultivo: 'rabano' }
+    const antes = empezarDiaSiguiente(riegaOk(conPlanta('rabano', total - 2)), 'dormir')
+    expect(antes.eventos.some((ev) => ev.tipo === 'cultivo-listo')).toBe(false)
+    const noche = empezarDiaSiguiente(riegaOk(conPlanta('rabano', total - 1)), 'dormir')
+    expect(noche.eventos).toContainEqual(listo)
+    // Ya madura: esperar otra noche no vuelve a avisar.
+    const despues = empezarDiaSiguiente(noche.estado, 'dormir')
+    expect(despues.eventos.some((ev) => ev.tipo === 'cultivo-listo')).toBe(false)
+  })
+  it('una planta que se marchita no emite cultivo-listo', () => {
+    const r = empezarDiaSiguiente(conPlanta('rabano', 1), 'dormir')
+    expect(r.eventos.some((ev) => ev.tipo === 'cultivo-listo')).toBe(false)
+  })
   it('regar a tiempo reinicia la cuenta', () => {
     let e = amanece(amanece(conPlanta()))
     e = amanece(riegaOk(e))

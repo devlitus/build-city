@@ -12,9 +12,10 @@ import {
 import { crecerPlantones } from './recursos'
 import { energiaAlEmpezarDia, type MotivoCambioDeDia } from './energia'
 import type { EstadoJuego } from './estado'
-import { crecerPlantas, type EventoPlantaMarchita } from './riego'
+import { crecerPlantas, type EventoCultivoListo, type EventoPlantaMarchita } from './riego'
 import { casillaBloqueada, mapaTransitabilidad, type MapaTransitabilidad } from './mapa'
 import { ORIENTACION_INICIAL, personajeEnAparicion, type Personaje } from './personaje'
+import { cobrarVenta, type EventoVentaCobrada } from './venta'
 
 /** Hecho de que una obra terminó al empezar un día. */
 export interface ObraTerminada {
@@ -199,7 +200,7 @@ export function personajeAlDespertar(estado: EstadoJuego): Personaje {
  * Único punto de cambio de día (desmayo y dormir; crece lo plantado): pasa al
  * día siguiente a la hora de inicio, termina las obras, repone la energía según el `motivo`
  * (dormir: al máximo; desmayo: la fracción de `data/energia.json`) y coloca al personaje (en la
- * casa si existe). No toca dinero, materiales, zonas ni parcelas. El llamador debe haber
+ * casa si existe). Cobra la caja de envío (`cobrarVenta`). No toca otro dinero, materiales, zonas ni parcelas. El llamador debe haber
  * comprobado antes que `dia + 1` es un entero seguro y que `edificiosValidos(estado.edificios)`.
  */
 export function empezarDiaSiguiente(
@@ -207,7 +208,9 @@ export function empezarDiaSiguiente(
   motivo: MotivoCambioDeDia,
 ): {
   readonly estado: EstadoJuego
-  readonly eventos: readonly (ObraTerminada | EventoPlantaMarchita)[]
+  readonly eventos: readonly (
+    ObraTerminada | EventoPlantaMarchita | EventoCultivoListo | EventoVentaCobrada
+  )[]
 } {
   // Primero crece lo plantado: con el día viejo y el riego de hoy aún marcado.
   const c = crecerPlantas(estado)
@@ -219,5 +222,10 @@ export function empezarDiaSiguiente(
   })
   // Los plantones crecen con el personaje ya recolocado: si despierta sobre uno, espera un día.
   const despierto = { ...r.estado, personaje: personajeAlDespertar(r.estado) }
-  return { estado: crecerPlantones(despierto), eventos: [...r.eventos, ...c.eventos] }
+  // Se cobra lo de la caja de envío (M8-T01): la venta ocurre en todo cambio de día.
+  const v = cobrarVenta(despierto)
+  return {
+    estado: crecerPlantones(v.estado),
+    eventos: [...r.eventos, ...c.eventos, ...v.eventos],
+  }
 }

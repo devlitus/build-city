@@ -7,6 +7,7 @@ import { esSemilla } from '../../core/inventario'
 import { esHerramientaDeCultivo, objetivoDelante } from '../../core/objetivo'
 import { hayMarchita } from '../../core/riego'
 import { golpearia, golpesNecesarios, terrenoDeCasilla } from '../../core/recursos'
+import { accionDeE } from '../../juego/accion-e'
 import { t } from '../textos'
 
 /** Aviso de las herramientas de cultivo sobre la casilla (x, y) de enfrente; `undefined` si E no haría nada. */
@@ -55,7 +56,12 @@ function avisoCultivo(estado: EstadoJuego, x: number, y: number): string | undef
  * `comprobarUsarHerramienta` (la misma regla que el comando), así que nunca miente.
  * El núcleo no distingue especies de árbol (solo `variante` numérica): se dice «árbol».
  */
-export function avisoContextual(estado: EstadoJuego): string | undefined {
+export function avisoContextual(estado: EstadoJuego, cajaAbierta = false): string | undefined {
+  // Mirando una caja de envío terminada, E abre su panel en vez de usar la herramienta.
+  const accion = accionDeE(estado, cajaAbierta).tipo
+  if (accion === 'cerrar-caja') return t('aviso.cerrarCaja')
+  if (accion === 'abrir-caja') return t('aviso.cajaEnvio')
+  if (accion === 'dormir') return t('aviso.dormir')
   const { personaje } = estado
   const objetivo = objetivoDelante(personaje, personaje.orientacion, estado)
   if (esHerramientaDeCultivo(estado.herramienta))

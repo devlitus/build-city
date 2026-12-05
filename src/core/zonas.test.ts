@@ -4,6 +4,7 @@ import {
   casillasRio,
   crearEstadoInicial,
   ladoValle,
+  VERSION_FORMATO,
   zonaEn,
   type Comando,
   type EstadoJuego,
@@ -32,9 +33,9 @@ const borrar = (e: EstadoJuego, x0: number, y0: number, x1: number, y1: number) 
 const cuenta = (e: EstadoJuego) => [...e.zonas].filter((c) => c !== '.').length
 
 describe('zonas', () => {
-  it('estado inicial vacío, de lado*lado, y formato vigente (v11)', () => {
+  it('estado inicial vacío, de lado*lado, y formato vigente (v12)', () => {
     expect(base.zonas).toBe('.'.repeat(LADO * LADO))
-    expect(base.versionFormato).toBe(11)
+    expect(base.versionFormato).toBe(VERSION_FORMATO)
   })
 
   it('pinta en parcela propia, esquinas en cualquier orden', () => {

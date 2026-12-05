@@ -54,6 +54,11 @@ export interface Vegetacion {
    */
   sincronizar(obstaculos: readonly Obstaculo[], dia: number): void
   /**
+   * Calidad de la hierba en vivo: `densidad` (0–1) es la fracción de matas que se dibuja y
+   * `radio` los metros de dibujo desde la cámara.
+   */
+  fijarCalidadHierba(densidad: number, radio: number): void
+  /**
    * Oculta (o vuelve a mostrar) el árbol de la casilla (x, y) del núcleo, para que un efecto lo
    * sustituya por una copia animada. No cambia el estado del juego.
    */
@@ -364,6 +369,8 @@ uniform float uVelocidad;`,
 interface TrozoHierba {
   readonly malla: InstancedMesh
   readonly rango: RangoMetros
+  /** Matas del trozo (la densidad dibuja las primeras: van ordenadas por su hash). */
+  readonly total: number
 }
 
 /**
@@ -384,7 +391,9 @@ function crearHierba(
     enPueblo: crearFiltroPueblo(valle, h.margenPueblo),
   }
   for (const trozo of trozosDeHierba(valle, datos)) {
-    const matas = matasDeTrozo(trozo, conFiltro)
+    // Ordenadas por su variante (un hash): así dibujar solo las primeras da un subconjunto
+    // repartido por igual y no un hueco por filas.
+    const matas = [...matasDeTrozo(trozo, conFiltro)].sort((a, b) => a.variante - b.variante)
     if (matas.length === 0) continue
     const lote = new Lote()
     for (const m of matas) {
@@ -399,7 +408,7 @@ function crearHierba(
     malla.visible = false
     // El viento desplaza las puntas: se ensancha la esfera para que no se corten en el borde.
     if (malla.boundingSphere) malla.boundingSphere.radius += h.viento.amplitud * 2
-    trozos.push({ malla, rango: rangoDeTrozo(trozo, valle) })
+    trozos.push({ malla, rango: rangoDeTrozo(trozo, valle), total: matas.length })
   }
   return trozos
 }
@@ -552,20 +561,21 @@ export function crearVegetacion(
   for (const t of hierba) grupo.add(t.malla)
   const posicionCamara = new Vector3()
   const alturaMaximaHierba = datos.hierba.alturaMaxima + datos.hierba.alto.max
+  let radioHierba = datos.hierba.radioDibujo
 
   return {
     objeto: grupo,
+    fijarCalidadHierba: (densidad, radio) => {
+      radioHierba = radio
+      const d = Math.min(1, Math.max(0, densidad))
+      for (const t of hierba) t.malla.count = Math.ceil(t.total * d)
+    },
     actualizar: (dt, camara) => {
       uniformes.uTiempo.value += dt
       // Solo se dibujan los trozos de hierba cercanos a la cámara (unas 100 comprobaciones baratas).
       camara.getWorldPosition(posicionCamara)
       for (const t of hierba)
-        t.malla.visible = trozoCercano(
-          t.rango,
-          posicionCamara,
-          datos.hierba.radioDibujo,
-          alturaMaximaHierba,
-        )
+        t.malla.visible = trozoCercano(t.rango, posicionCamara, radioHierba, alturaMaximaHierba)
     },
     sincronizar: (lista, diaActual) => {
       const fases = fasesDe(lista, diaActual)
