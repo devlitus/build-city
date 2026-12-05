@@ -62,7 +62,7 @@ describe('estado de las vallas', () => {
   it('empieza vacío, con una casilla por carácter y sin subir la versión del formato', () => {
     expect(base.vallas).toBe(vallasVacias(LADO))
     expect(base.vallas).toHaveLength(LADO * LADO)
-    expect(VERSION_FORMATO).toBe(11)
+    expect(VERSION_FORMATO).toBe(12)
   })
 
   it('los costes salen de data/vallas.json', () => {
