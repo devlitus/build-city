@@ -170,6 +170,10 @@
     "comprarParaTalar": "Compra esta parcela para talar (Tab → Modo Plano)",
     "comprarParaPicar": "Compra esta parcela para picar (Tab → Modo Plano)",
     "comprarParcela": "Compra esta parcela para usarla (Tab → Modo Plano)",
+    "pintarZonaCultivo": "Aquí no se cultiva: pinta una zona de cultivo (Tab → Zonas)",
+    "ararPrimero": "Ara primero con la azada (1)",
+    "sinSemillas": "No te quedan semillas",
+    "fueraDeEstacion": "No es época de sembrar {cultivo}",
     "madera": "+{n} madera",
     "piedra": "+{n} piedra",
     "planton": "+{n} plantón"

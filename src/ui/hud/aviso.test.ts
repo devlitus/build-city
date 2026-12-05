@@ -12,6 +12,7 @@ import {
   type Obstaculo,
 } from '../../core'
 import type { Notificacion } from '../../juego/almacen'
+import { cultivoDeEstacion } from '../../core/cultivos'
 import { t } from '../textos'
 import { avisoContextual, textoRecogida } from './aviso-contextual'
 
@@ -150,10 +151,50 @@ describe('avisoContextual con herramientas de cultivo', () => {
     expect(avisoContextual(e)).toBe('E — Plantar zanahoria')
   })
 
-  it('semillas sin semilla elegida o sobre tierra sin arar -> sin aviso', () => {
+  it('semillas sin semilla elegida pero con semillas en la mochila -> sin aviso (se elige sola)', () => {
     expect(avisoContextual({ ...usa('semillas', arada), semillaElegida: null })).toBeUndefined()
+  })
+
+  // #206: los rechazos que el jugador puede resolver se explican en vez de callar.
+  it('semillas sobre tierra sin arar -> pide arar primero', () => {
     const sinArar: EstadoJuego = { ...usa('semillas'), semillaElegida: 'semilla-rabano' }
-    expect(avisoContextual(sinArar)).toBeUndefined()
+    expect(avisoContextual(sinArar)).toBe(t('aviso.ararPrimero'))
+  })
+
+  it('azada fuera de una zona de cultivo -> pide pintar la zona', () => {
+    const sinZona: EstadoJuego = { ...usa('azada'), zonas: '.'.repeat(labrable.zonas.length) }
+    expect(avisoContextual(sinZona)).toBe(t('aviso.pintarZonaCultivo'))
+  })
+
+  it('azada en una zona que no es de cultivo (vivienda) -> pide pintar la zona', () => {
+    const vivienda = conTierraLabrable(
+      { ...base, modo: 'vida', energia: 100, personaje: { x: 50.5, y: 50.5, orientacion: 'sur' } },
+      50,
+      50,
+      2,
+      'vivienda',
+    )
+    expect(avisoContextual(usa('azada', vivienda))).toBe(t('aviso.pintarZonaCultivo'))
+  })
+
+  it('semillas sin ninguna semilla en la mochila -> lo dice', () => {
+    const vacia: EstadoJuego = { ...usa('semillas', arada), inventario: [], semillaElegida: null }
+    expect(avisoContextual(vacia)).toBe(t('aviso.sinSemillas'))
+    // Al gastar la última, la ranura desaparece pero la semilla sigue elegida.
+    const agotada: EstadoJuego = {
+      ...usa('semillas', arada),
+      inventario: [],
+      semillaElegida: 'semilla-rabano',
+    }
+    expect(avisoContextual(agotada)).toBe(t('aviso.sinSemillas'))
+  })
+
+  it('semillas de un cultivo fuera de estación -> lo dice con su nombre', () => {
+    // El primer día del año en que el rábano no se siembra.
+    let dia = arada.dia
+    while (cultivoDeEstacion('rabano', { dia })) dia++
+    const e: EstadoJuego = { ...usa('semillas', arada), semillaElegida: 'semilla-rabano', dia }
+    expect(avisoContextual(e)).toBe(t('aviso.fueraDeEstacion', { cultivo: t('cultivos.rabano') }))
   })
 
   it('regadera sobre una planta seca -> Regar; ya regada -> sin aviso', () => {
