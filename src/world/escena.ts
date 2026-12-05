@@ -1,6 +1,7 @@
 import {
   ACESFilmicToneMapping,
   Fog,
+  type Material,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
@@ -9,6 +10,7 @@ import {
 } from 'three'
 import type { Comando } from '../core'
 import type { LectorEstado } from '../juego/almacen'
+import { configuracionCalidad, type Ajustes } from '../juego/ajustes'
 import { crearCielo } from './cielo'
 import { DATOS_CIELO } from './cielo-datos'
 import { crearHorizonte } from './horizonte'
@@ -55,6 +57,11 @@ export interface Escena {
    * manda la cámara libre de depuración).
    */
   fijarCamaraSeguimiento(activa: boolean): void
+  /**
+   * Aplica en vivo los ajustes del jugador (sin recargar): sensibilidad e inversión del ratón y
+   * calidad gráfica (sombras, distancia de dibujo y densidad de la hierba).
+   */
+  aplicarAjustes(ajustes: Ajustes): void
   destruir(): void
 }
 
@@ -114,12 +121,8 @@ export function crearEscena(
   escena.add(granjero.objeto)
   const efectos = crearEfectos({ escena, lector, vegetacion, granjero, altura })
 
-  const camara = new PerspectiveCamera(
-    50,
-    1,
-    0.3,
-    Math.max(lado * 6, PARAMETROS_HORIZONTE.niebla.lejos),
-  )
+  const lejosBase = Math.max(lado * 6, PARAMETROS_HORIZONTE.niebla.lejos)
+  const camara = new PerspectiveCamera(50, 1, 0.3, lejosBase)
   // La pose real la fija la cámara en tercera persona en cada fotograma.
   const terceraPersona = crearTerceraPersona(camara, renderer.domElement, altura)
 
@@ -143,6 +146,29 @@ export function crearEscena(
   const vallas = crearVallasMundo(lector, altura)
   escena.add(vallas.objeto)
 
+  const aplicarAjustes = (a: Ajustes): void => {
+    const q = configuracionCalidad(a.calidad)
+    terceraPersona.fijarRaton(a.sensibilidad, a.invertirRaton)
+    camaraPlano.fijarRaton(a.sensibilidad, a.invertirRaton)
+    // Distancia de dibujo: la niebla y el plano lejano se acercan juntos.
+    const niebla = PARAMETROS_HORIZONTE.niebla
+    if (escena.fog instanceof Fog) {
+      escena.fog.near = niebla.cerca * q.distancia
+      escena.fog.far = niebla.lejos * q.distancia
+    }
+    camara.far = lejosBase * q.distancia
+    camara.updateProjectionMatrix()
+    if (sombras.aplicarCalidad(q.sombras)) {
+      // Activar o apagar las sombras cambia los programas de los materiales.
+      renderer.shadowMap.enabled = q.sombras.activas
+      escena.traverse((o) => {
+        const m = (o as { material?: Material | Material[] }).material
+        for (const mat of Array.isArray(m) ? m : m ? [m] : []) mat.needsUpdate = true
+      })
+    }
+    vegetacion.fijarCalidadHierba(q.densidadHierba, q.radioHierba)
+  }
+
   const ajustar = (ancho: number, alto: number): void => {
     if (ancho === 0 || alto === 0) return
     renderer.setSize(ancho, alto)
@@ -164,6 +190,7 @@ export function crearEscena(
     fijarCamaraSeguimiento: (activa) => {
       director.seguimiento = activa
     },
+    aplicarAjustes,
     dibujar: (alfa = 1) => {
       const ahora = performance.now()
       const dt = Math.min(0.1, (ahora - instanteAnterior) / 1000)

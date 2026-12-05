@@ -77,6 +77,12 @@ export interface Sombras {
    * sol. T04 (cámara en tercera persona) debe pasar el punto que mira la cámara (su `lookAt`).
    */
   actualizar(objetivo: Punto3): void
+  /**
+   * Cambia en vivo si hay sombras y el tamaño del mapa (texeles). Recrea el mapa si cambia el
+   * tamaño; el desactivado apaga `castShadow` del sol. Devuelve si cambió el estado de las sombras
+   * (los materiales deben recompilarse).
+   */
+  aplicarCalidad(config: { readonly activas: boolean; readonly mapa: number }): boolean
 }
 
 /** Configura la cámara de sombras del sol para que siga al objetivo. */
@@ -93,11 +99,23 @@ export function crearSombras(sol: DirectionalLight): Sombras {
   c.updateProjectionMatrix()
   sol.shadow.bias = d.bias
   sol.shadow.normalBias = d.normalBias
-  const texel = (2 * d.semiancho) / d.mapa
+  let texel = (2 * d.semiancho) / d.mapa
   // El centro del área queda a media profundidad entre near y far.
   const distancia = (d.near + d.far) / 2
 
   return {
+    aplicarCalidad(config) {
+      const cambioActivas = sol.castShadow !== config.activas
+      sol.castShadow = config.activas
+      if (sol.shadow.mapSize.x !== config.mapa) {
+        sol.shadow.mapSize.set(config.mapa, config.mapa)
+        // Three crea el mapa de nuevo en el siguiente fotograma con el tamaño nuevo.
+        sol.shadow.map?.dispose()
+        sol.shadow.map = null
+        texel = (2 * d.semiancho) / config.mapa
+      }
+      return cambioActivas
+    },
     actualizar(objetivo) {
       const dir = normalizar(sol.position)
       const centro = centroSombraRedondeado(objetivo, dir, texel)

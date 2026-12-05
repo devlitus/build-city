@@ -57,7 +57,7 @@ describe('estado inicial con valle (M1)', () => {
   it('cabe holgadamente en el presupuesto de ADR 0001 (< 1 MB) y declara la versión vigente', () => {
     const e = crearEstadoInicial({ semilla: 42, dineroInicial: 0 })
     expect(e.versionFormato).toBe(VERSION_FORMATO)
-    expect(VERSION_FORMATO).toBe(11)
+    expect(VERSION_FORMATO).toBe(12)
     expect(JSON.stringify(e).length).toBeLessThan(250_000) // M2-02: el estado incluye los obstáculos; con el valle de 8×8 (M1-T01) mide ~150 KB, muy por debajo de 1 MB
   })
 })
