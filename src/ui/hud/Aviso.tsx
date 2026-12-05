@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { FuenteEstado } from '../fuente'
+import type { CanalPanelCaja } from '../../juego/panel-caja'
 import { avisoContextual, textoRecogida } from './aviso-contextual'
 import { SEGUNDOS_AVISO } from './texto-aviso'
 
@@ -23,16 +24,27 @@ const ESTILO = {
  * Solo dibuja: el texto lo deciden `avisoContextual` y `textoRecogida`. El aviso se recalcula en
  * cada notificación del almacén.
  */
-export function Aviso({ almacen }: { readonly almacen: FuenteEstado }) {
-  const [aviso, setAviso] = useState<string | undefined>(() => avisoContextual(almacen.estado))
+export function Aviso({
+  almacen,
+  caja,
+}: {
+  readonly almacen: FuenteEstado
+  /** Canal del panel de la caja: con el panel abierto el aviso es «E — Cerrar». */
+  readonly caja?: Pick<CanalPanelCaja, 'abierto' | 'suscribir'>
+}) {
+  const [aviso, setAviso] = useState<string | undefined>(() =>
+    avisoContextual(almacen.estado, caja?.abierto),
+  )
   const [recogida, setRecogida] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     let temporizador: ReturnType<typeof setTimeout> | undefined
-    setAviso(avisoContextual(almacen.estado))
+    const recalcular = () => setAviso(avisoContextual(almacen.estado, caja?.abierto))
+    recalcular()
+    const quitarCaja = caja?.suscribir(recalcular)
     const quitar = almacen.suscribir((n) => {
       // Barato y siempre coherente con el comando; Preact no repinta si el texto no cambia.
-      setAviso(avisoContextual(almacen.estado))
+      recalcular()
       const texto = textoRecogida(n)
       if (texto !== undefined) {
         setRecogida(texto)
@@ -42,6 +54,7 @@ export function Aviso({ almacen }: { readonly almacen: FuenteEstado }) {
     })
     return () => {
       quitar()
+      quitarCaja?.()
       clearTimeout(temporizador)
     }
   }, [almacen])

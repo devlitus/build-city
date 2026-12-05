@@ -4,6 +4,8 @@ import type { FuenteDespacho } from './fuente'
 import { cargarPaleta, colorHex } from '../world/paleta'
 import { herramientaPlano } from '../juego/herramienta-plano'
 import { seleccionParcela } from '../juego/seleccion-parcela'
+import { panelCaja } from '../juego/panel-caja'
+import { PanelCaja } from './caja/PanelCaja'
 import { Estado } from './hud/Estado'
 import { Reloj } from './hud/Reloj'
 import { Herramientas } from './hud/Herramientas'
@@ -55,9 +57,10 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
       <Reloj almacen={almacen} />
       <Herramientas almacen={almacen} />
       <Avisos almacen={almacen} />
-      <Aviso almacen={almacen} />
+      <Aviso almacen={almacen} caja={panelCaja} />
       <Estado almacen={almacen} />
       <Desmayo almacen={almacen} />
+      <PanelCaja almacen={almacen} canal={panelCaja} />
       <AvisoGuardado canal={avisoGuardado} />
       <PanelParcela almacen={almacen} canal={seleccionParcela} />
       <Catalogo almacen={almacen} canal={edificioElegido} />
