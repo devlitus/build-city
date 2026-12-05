@@ -21,6 +21,15 @@ describe('textoAviso', () => {
     expect(textoAviso(n)).toBe(t('avisos.inventarioLleno'))
   })
 
+  it('avisa de la venta cobrada con su total', () => {
+    const n: Notificacion = {
+      ok: true,
+      comando: { tipo: 'Dormir' },
+      eventos: [{ tipo: 'venta-cobrada', total: 120, lineas: [] }],
+    }
+    expect(textoAviso(n)).toBe('Venta cobrada: 120 monedas')
+  })
+
   it('no avisa de lo demás', () => {
     expect(textoAviso({ ok: true, comando, eventos: [] })).toBeUndefined()
     expect(textoAviso({ ok: false, comando, error: 'sin-energia' })).toBeUndefined()

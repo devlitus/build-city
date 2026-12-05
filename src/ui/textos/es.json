@@ -172,6 +172,8 @@
     "cosechar": "E — Cosechar",
     "limpiarMarchita": "E — Quitar planta marchita",
     "plantarPlanton": "E — Plantar plantón",
+    "cajaEnvio": "E — Caja de envío",
+    "cerrarCaja": "E — Cerrar",
     "cansancio": "Estás demasiado cansado",
     "comprarParaTalar": "Compra esta parcela para talar (Tab → Modo Plano)",
     "comprarParaPicar": "Compra esta parcela para picar (Tab → Modo Plano)",
@@ -183,6 +185,43 @@
     "madera": "+{n} madera",
     "piedra": "+{n} piedra",
     "planton": "+{n} plantón"
+  },
+  "caja": {
+    "etiqueta": "Caja de envío",
+    "titulo": "Caja de envío",
+    "ayuda": "Lo depositado se vende y se cobra al empezar el día.",
+    "enMano": "En la mochila",
+    "depositado": "Para vender",
+    "vacioMano": "No llevas productos.",
+    "vacioCaja": "La caja está vacía.",
+    "linea": "{cantidad} × {precio} = {subtotal}",
+    "precio": "{precio} c/u",
+    "uno": "1",
+    "todo": "Todo",
+    "depositar": "Depositar",
+    "retirar": "Retirar",
+    "total": "Total previsto",
+    "monedas": "{n} monedas",
+    "cerrar": "Cerrar (E / Esc)",
+    "venta": "Venta cobrada: {n} monedas",
+    "error": {
+      "inventario-lleno": "La mochila está llena.",
+      "lejos-de-la-caja": "Estás demasiado lejos de la caja.",
+      "sin-objetos": "No hay tantas unidades.",
+      "no-es-producto": "Solo se pueden vender productos de la cosecha.",
+      "solo-en-vida": "Solo puedes usar la caja en el Modo Vida.",
+      "limite-de-recursos": "No cabe tanta cantidad en la caja.",
+      "parametro-invalido": "Cantidad no válida.",
+      "estado-invalido": "No se puede usar la caja ahora.",
+      "otro": "No se puede hacer eso ahora."
+    }
+  },
+  "objetos": {
+    "patata": "Patata",
+    "zanahoria": "Zanahoria",
+    "lechuga": "Lechuga",
+    "rabano": "Rábano",
+    "fresa": "Fresa"
   },
   "cultivos": {
     "patata": "patata",

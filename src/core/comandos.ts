@@ -39,6 +39,13 @@ import {
   vallasValidas,
   type TipoValla,
 } from './vallas'
+import {
+  depositarEnCaja,
+  retirarDeCaja,
+  type ErrorCaja,
+  type EventoCaja,
+  type EventoVentaCobrada,
+} from './venta'
 import { usarHerramienta, type ErrorUsoHerramienta, type EventoHerramienta } from './herramientas'
 
 /**
@@ -135,6 +142,13 @@ export type Comando =
    */
   | { readonly tipo: 'Dormir' }
   /**
+   * Pasa `cantidad` de un producto del inventario a la caja de envío (M8-T01). Solo en Modo Vida y
+   * junto a una caja terminada; se vende al cambiar de día. Todo o nada.
+   */
+  | { readonly tipo: 'DepositarEnCaja'; readonly objeto: ObjetoId; readonly cantidad: number }
+  /** Devuelve `cantidad` de un producto de la caja al inventario (mismas condiciones). Todo o nada. */
+  | { readonly tipo: 'RetirarDeCaja'; readonly objeto: ObjetoId; readonly cantidad: number }
+  /**
    * Sube la regadera al nivel 2 (3×3). Idempotente. Provisional: hasta M8 (compra en el pueblo)
    * solo lo lanza el atajo de depuración F8.
    */
@@ -226,6 +240,10 @@ export type EventoJuego =
   | EventoHerramienta
   /** El personaje durmió: empieza el día siguiente (las obras que tocan traen su `obra-terminada`). */
   | { readonly tipo: 'dormido' }
+  /** Depósito o retirada de la caja de envío. */
+  | EventoCaja
+  /** Al empezar el día se cobró lo de la caja (total y líneas). */
+  | EventoVentaCobrada
   /** Camino colocado (`piedra` cobrada) o quitado (`piedra` devuelta) en `casillas` casillas. */
   | {
       readonly tipo: 'caminos-colocados' | 'caminos-quitados'
@@ -264,6 +282,7 @@ export type ErrorComando =
   | 'sin-semillas'
   | ErrorUsoHerramienta
   | ErrorDormir
+  | ErrorCaja
   | MotivoColocacion
 
 /** El estado trae lo que necesitan los comandos de edificios (un guardado manipulado podría no traerlo). */
@@ -775,6 +794,16 @@ export function aplicarComando(estado: EstadoJuego, comando: Comando): Resultado
       // Mismo cambio de día que el desmayo: obras, energía y despertar en casa (obras.ts).
       const r = empezarDiaSiguiente(estado, 'dormir')
       return { ok: true, eventos: [{ tipo: 'dormido' }, ...r.eventos], estado: r.estado }
+    }
+    case 'DepositarEnCaja':
+    case 'RetirarDeCaja': {
+      const r = (comando.tipo === 'DepositarEnCaja' ? depositarEnCaja : retirarDeCaja)(
+        estado,
+        comando.objeto,
+        comando.cantidad,
+      )
+      if (!r.ok) return { ok: false, estado, error: r.error }
+      return { ok: true, estado: r.estado, eventos: r.eventos }
     }
     default:
       return { ok: false, estado, error: 'comando-desconocido' }
