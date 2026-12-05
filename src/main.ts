@@ -2,8 +2,10 @@ import { crearEstadoInicial } from './core'
 import { crearAlmacen } from './juego/almacen'
 import { iniciarBucle } from './juego/bucle'
 import { CONFIG_BUCLE } from './juego/config-bucle'
+import { panelCaja } from './juego/panel-caja'
 import {
   crearTeclas,
+  instalarAccionE,
   direccionRelativa,
   instalarEleccionHerramienta,
   instalarEntrada,
@@ -64,7 +66,14 @@ if (contenedor) {
     almacen,
     renderer.domElement,
     () => document.pointerLockElement === renderer.domElement,
+    window,
+    () => panelCaja.abierto,
   )
+  // Caja de envío: E la abre junto a ella (liberando el ratón); capturar el ratón la cierra.
+  instalarAccionE(almacen, panelCaja, () => document.exitPointerLock())
+  document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement) panelCaja.cerrar()
+  })
   instalarTeclaModo(almacen)
   instalarTeclasHerramientaPlano(almacen)
   enlazarConstruccion(edificioElegido, herramientaPlano)

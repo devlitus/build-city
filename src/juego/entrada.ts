@@ -1,7 +1,9 @@
-import type { Comando, EstadoJuego, ModoJuego } from '../core'
+import { juntoACaja, type Comando, type EstadoJuego, type ModoJuego } from '../core'
 import { HERRAMIENTAS, type Herramienta } from '../core/inventario'
 import { objetivoDelante } from '../core/objetivo'
+import { accionDeE } from './accion-e'
 import type { Almacen } from './almacen'
+import type { CanalPanelCaja } from './panel-caja'
 
 /** Teclas de movimiento pulsadas. Es un objeto mutable: `instalarEntrada` lo rellena. */
 export interface Teclas {
@@ -197,9 +199,12 @@ export function instalarUsoHerramienta(
   lienzo: Pick<HTMLElement, 'addEventListener' | 'removeEventListener'>,
   ratonCapturado: () => boolean,
   objetivo: Pick<Window, 'addEventListener' | 'removeEventListener'> = window,
+  cajaAbierta: () => boolean = () => false,
 ): () => void {
   const alPulsar = (e: KeyboardEvent): void => {
     if (e.repeat || enCampoDeTexto(e.target)) return
+    // Junto a una caja (o con su panel abierto) E no usa la herramienta: lo atiende `instalarAccionE`.
+    if (accionDeE(almacen.estado, cajaAbierta()).tipo !== 'herramienta') return
     const comando = comandoUsarHerramienta(e, ratonCapturado(), almacen.estado)
     if (!comando) return
     e.preventDefault()
@@ -215,5 +220,49 @@ export function instalarUsoHerramienta(
   return () => {
     objetivo.removeEventListener('keydown', alPulsar)
     lienzo.removeEventListener('mousedown', alPulsarRaton)
+  }
+}
+
+/** Lo que `instalarAccionE` necesita del canal del panel de la caja. */
+type CanalCaja = Pick<CanalPanelCaja, 'abierto' | 'abrir' | 'cerrar'>
+
+/**
+ * Instala E (en `objetivo`): según `accionDeE` abre o cierra el panel de la caja de envío (al
+ * abrirlo libera el ratón con `liberarRaton`); con la herramienta no hace nada (la atiende
+ * `instalarUsoHerramienta`). También cierra el panel con Esc y cuando el personaje ya no está
+ * junto a una caja. Solo lee el almacén y mueve el canal de la interfaz. Devuelve la función que
+ * quita los oyentes.
+ */
+export function instalarAccionE(
+  almacen: Pick<Almacen, 'estado' | 'suscribir'>,
+  canal: CanalCaja,
+  liberarRaton: () => void,
+  objetivo: Pick<Window, 'addEventListener' | 'removeEventListener'> = window,
+): () => void {
+  const alPulsar = (e: KeyboardEvent): void => {
+    if (enCampoDeTexto(e.target)) return
+    if (e.code === 'Escape') {
+      if (canal.abierto) canal.cerrar()
+      return
+    }
+    if (e.code !== 'KeyE' || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+    const accion = accionDeE(almacen.estado, canal.abierto)
+    if (accion.tipo === 'herramienta') return
+    e.preventDefault()
+    if (accion.tipo === 'cerrar-caja') {
+      canal.cerrar()
+      return
+    }
+    liberarRaton()
+    canal.abrir()
+  }
+  const quitarSuscripcion = almacen.suscribir(() => {
+    const { estado } = almacen
+    if (canal.abierto && !(estado.modo === 'vida' && juntoACaja(estado))) canal.cerrar()
+  })
+  objetivo.addEventListener('keydown', alPulsar)
+  return () => {
+    objetivo.removeEventListener('keydown', alPulsar)
+    quitarSuscripcion()
   }
 }

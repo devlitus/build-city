@@ -1,5 +1,6 @@
 import type { Notificacion } from '../../juego/almacen'
 import { t } from '../textos'
+import { formatearMonedas } from './formato'
 
 /** Segundos que se muestra un aviso en el HUD. */
 export const SEGUNDOS_AVISO = 3
@@ -13,5 +14,7 @@ export const SEGUNDOS_AVISO = 3
 export function textoAviso(n: Notificacion): string | undefined {
   if (!n.ok) return n.error === 'inventario-lleno' ? t('avisos.inventarioLleno') : undefined
   if (n.eventos.some((e) => e.tipo === 'planton-perdido')) return t('avisos.plantonPerdido')
+  const venta = n.eventos.find((e) => e.tipo === 'venta-cobrada')
+  if (venta?.tipo === 'venta-cobrada') return t('caja.venta', { n: formatearMonedas(venta.total) })
   return undefined
 }
