@@ -3,6 +3,7 @@ import type { EstadoJuego } from '../../core/estado'
 import { puedeCosechar } from '../../core/cosecha'
 import { cultivoDeSemilla } from '../../core/cultivos'
 import { comprobarUsarHerramienta, EFECTOS_HERRAMIENTA } from '../../core/herramientas'
+import { esSemilla } from '../../core/inventario'
 import { esHerramientaDeCultivo, objetivoDelante } from '../../core/objetivo'
 import { hayMarchita } from '../../core/riego'
 import { golpearia, golpesNecesarios, terrenoDeCasilla } from '../../core/recursos'
@@ -13,6 +14,19 @@ function avisoCultivo(estado: EstadoJuego, x: number, y: number): string | undef
   const error = comprobarUsarHerramienta(estado, x, y)
   if (error === 'sin-energia') return t('aviso.cansancio')
   if (error === 'no-propia') return t('aviso.comprarParcela')
+  // Rechazos que el jugador puede resolver: se explica qué falta en vez de callar.
+  if (error === 'zona') return t('aviso.pintarZonaCultivo')
+  if (estado.herramienta === 'semillas') {
+    if (error === 'no-arada') return t('aviso.ararPrimero')
+    if (error === 'sin-semillas') return t('aviso.sinSemillas')
+    // Sin semilla elegida es un instante (se elige sola) salvo que no quede ninguna.
+    const quedan = estado.inventario.some((r) => esSemilla(r.objeto) && r.cantidad > 0)
+    if (error === 'sin-semilla-elegida' && !quedan) return t('aviso.sinSemillas')
+    if (error === 'fuera-de-estacion') {
+      const cultivo = cultivoDeSemilla(estado.semillaElegida)
+      if (cultivo) return t('aviso.fueraDeEstacion', { cultivo: t(`cultivos.${cultivo}`) })
+    }
+  }
   if (error) return undefined
   switch (estado.herramienta) {
     case 'azada':
