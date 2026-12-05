@@ -150,6 +150,11 @@
   "desmayo": {
     "etiqueta": "Te has desmayado de cansancio"
   },
+  "guardado": {
+    "copiaCorrupta": "Una copia de la partida estaba dañada: se ha cargado la anterior.",
+    "copiasCorruptas": "{n} copias de la partida estaban dañadas: se ha cargado la más reciente intacta.",
+    "fallo": "No se pudo guardar la partida."
+  },
   "avisos": {
     "plantonPerdido": "Mochila llena: el plantón se ha perdido.",
     "inventarioLleno": "La mochila está llena."
