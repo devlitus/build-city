@@ -1,0 +1,10 @@
+{
+  "defecto": {
+    "sensibilidad": 1,
+    "invertirRaton": false,
+    "calidad": "alto",
+    "volumen": 0.7,
+    "pausarEnPlano": true
+  },
+  "sensibilidad": { "min": 0.25, "max": 3 }
+}
