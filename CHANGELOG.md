@@ -5,8 +5,7 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [0.1.0] — Fase 1 · MVP «Primera cosecha 3D»
 
-Primera versión jugable. Se agrupa por hito (M0–M8). M8 aún se está integrando: sus tareas se listan
-aunque alguna PR siga abierta (se marcan).
+Primera versión jugable. Se agrupa por hito (M0–M8). M8 reúne las PR #216, #217, #218, #220, #224, #228 y #229.
 
 ### M0 · Cimientos
 
@@ -81,11 +80,12 @@ aunque alguna PR siga abierta (se marcan).
 ### M8 · Economía y guardado
 
 - Caja de envío: depositar y cobrar lo vendido al cambiar de día (M8-T01, #217).
-- Dormir y resumen del día (M8-T02, en curso).
+- Dormir con E (cama, puerta de la casa, tienda o entrada del valle) y resumen de la noche con ventas, obras, cultivos listos y marchitas; también tras desmayarse (M8-T02, #229).
 - Guardado en el navegador con copias rotativas (M8-T03, #218).
-- Exportar e importar la partida y conectar «Continuar» (M8-T04, #224, PR abierta).
+- Exportar e importar la partida y conectar «Continuar» (M8-T04, #224).
 - Pantalla de título y ajustes (M8-T05, #216).
 - Build estático con rutas relativas, artefacto `dist` en la CI y ADR 0006 (M8-T06, #220).
+- Pasada del rompedor sobre la caja de envío y el guardado (#228).
 - Notas de versión y este registro de cambios (M8-T07, #214).
 
 ### Pendiente
