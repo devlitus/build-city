@@ -15,6 +15,7 @@ import type { Edificio, Materiales } from './edificios'
 import { personajeEnAparicion, type Personaje } from './personaje'
 import { CONFIG_INVENTARIO } from './datos/inventario'
 import { CONFIG_ENERGIA } from './datos/energia'
+import type { Caja } from './venta'
 import {
   inventarioInicial,
   inventarioValido,
@@ -88,6 +89,11 @@ export interface EstadoJuego {
    * cobertizos terminados (`capacidadInventario`). Madera y piedra no van aquí (`materiales`).
    */
   readonly inventario: Inventario
+  /**
+   * Caja de envío (M8-T01): lo depositado, que se vende al cambiar de día. Global (vale cualquier
+   * caja terminada). Ausente = vacía (`cajaDe`); sin subir la versión (lo hará M8-T03).
+   */
+  readonly caja?: Caja
   /** Herramienta activa del Modo Vida (no ocupa ranura). */
   readonly herramienta: Herramienta
   /** Semilla que planta la herramienta «semillas» (un objeto del inventario), o `null` si no hay ninguna elegida. */
