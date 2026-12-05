@@ -86,7 +86,7 @@ Primera versión jugable. Se agrupa por hito (M0–M8). M8 reúne las PR #216, #
 - Pantalla de título y ajustes (M8-T05, #216).
 - Build estático con rutas relativas, artefacto `dist` en la CI y ADR 0006 (M8-T06, #220).
 - Pasada del rompedor sobre la caja de envío y el guardado (#228).
-- Notas de versión y este registro de cambios (M8-T07, #214).
+- Notas de versión y este registro de cambios (M8-T07, #227).
 
 ### Pendiente
 
