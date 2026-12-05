@@ -10,6 +10,8 @@ import { Herramientas } from './hud/Herramientas'
 import { Avisos } from './hud/Avisos'
 import { Aviso } from './hud/Aviso'
 import { Desmayo } from './hud/Desmayo'
+import { AvisoGuardado } from './hud/AvisoGuardado'
+import { avisoGuardado } from '../juego/aviso-guardado'
 
 const COLORES_UI = [
   'panel',
@@ -56,6 +58,7 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
       <Aviso almacen={almacen} />
       <Estado almacen={almacen} />
       <Desmayo almacen={almacen} />
+      <AvisoGuardado canal={avisoGuardado} />
       <PanelParcela almacen={almacen} canal={seleccionParcela} />
       <Catalogo almacen={almacen} canal={edificioElegido} />
       <Zonas almacen={almacen} canal={herramientaPlano} />

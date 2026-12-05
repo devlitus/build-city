@@ -52,8 +52,11 @@ import {
  * M6-T04: se añade `caminos` (cadena de `lado*lado` caracteres: nada o camino), igual que
  * M6-T01: `vallas` (cadena de `lado*lado` caracteres: nada, valla o puerta); ambos sin subir la
  * versión (los tests del Rompedor fijan 11); sigue sin haber partidas guardadas.
+ * v12 (M8-T03, deuda #127): primer formato guardable. Recoge todos los campos añadidos sin subir
+ * versión (`pausarEnPlano`, `nivelRegadera`, `caminos`, `vallas`). Los campos opcionales siguen
+ * leyéndose con su valor por defecto si faltan (p. ej. `nivelRegadera` ausente = 1).
  */
-export const VERSION_FORMATO = 11
+export const VERSION_FORMATO = 12
 
 /** Velocidad del tiempo al empezar una partida. */
 export const VELOCIDAD_INICIAL = 1

@@ -18,6 +18,9 @@ import { edificioElegido } from './juego/edificio-elegido'
 import { instalarEleccionSemilla } from './juego/semillas'
 import { instalarTeclaModo } from './juego/modo'
 import { instalarTeclasTiempo } from './juego/tiempo'
+import { avisoGuardado } from './juego/aviso-guardado'
+import { guardadoDelNavegador } from './juego/partida'
+import { instalarAutoguardado } from './save/autoguardado'
 import { montarTitulo, montarUi } from './ui/montar'
 import type { CamaraDepuracion } from './world/camaras/depuracion'
 import { crearEscena } from './world/escena'
@@ -32,6 +35,11 @@ const SEMILLA_PROVISIONAL = 1
 function iniciarPartida(contenedor: HTMLElement, estado: EstadoJuego): void {
   const almacen = crearAlmacen(estado)
   const escena = crearEscena(contenedor, almacen)
+
+  // Guarda al dormir o desmayarse, fuera del despacho del comando (no bloquea el juego).
+  instalarAutoguardado(almacen, guardadoDelNavegador(), () =>
+    avisoGuardado.publicar({ clave: 'guardado.fallo', valores: {} }),
+  )
   const { dibujar, camara, renderer } = escena
 
   let contarFps: (() => void) | undefined
