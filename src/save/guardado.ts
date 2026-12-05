@@ -54,7 +54,7 @@ export function crearGuardado(almacen: AlmacenPartidas, ahora: () => number): Gu
         c.documento === undefined
           ? -Infinity
           : c.documento === null
-            ? -Infinity + 1
+            ? -Number.MAX_VALUE
             : c.documento.guardadoEn
       const destino = copias.reduce((a, b) => (prioridad(b) < prioridad(a) ? b : a))
       const marca = Math.max(ahora(), maximo + 1)

@@ -12,6 +12,13 @@ export const FORMATO_DOCUMENTO = 'raices3d-partida'
  */
 export const VERSION_DOCUMENTO = 2
 
+/**
+ * Versión de `EstadoJuego.versionFormato` que tiene el estado de cada versión del documento.
+ * Las migraciones dejan el estado en el formato de su destino; al subir cualquiera de las dos
+ * versiones hay que añadir aquí la fila.
+ */
+export const FORMATO_POR_DOCUMENTO: Readonly<Record<number, number>> = { 1: 11, 2: 12 }
+
 export interface Documento {
   readonly formato: string
   readonly version: number

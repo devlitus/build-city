@@ -36,16 +36,20 @@ export function instalarAutoguardado(
   let enMarcha: Promise<void> | undefined
 
   const vaciar = async (): Promise<void> => {
-    while (pendiente !== undefined) {
-      const estado = pendiente
-      pendiente = undefined
-      try {
-        await guardado.guardar(estado)
-      } catch (error) {
-        alFallar(error)
+    try {
+      while (pendiente !== undefined) {
+        const estado = pendiente
+        pendiente = undefined
+        try {
+          await guardado.guardar(estado)
+        } catch (error) {
+          alFallar(error)
+        }
       }
+    } finally {
+      // Siempre se libera, aunque `alFallar` lance; sin await entre el último chequeo y esto.
+      enMarcha = undefined
     }
-    enMarcha = undefined
   }
 
   const quitar = fuente.suscribir((n) => {
@@ -53,7 +57,9 @@ export function instalarAutoguardado(
     pendiente = fuente.estado
     if (enMarcha !== undefined) return
     enMarcha = new Promise<void>((resolver) => {
-      programar(() => void vaciar().then(resolver))
+      programar(() => {
+        vaciar().then(resolver, resolver)
+      })
     })
   })
 

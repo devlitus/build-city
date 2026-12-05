@@ -76,6 +76,32 @@ describe('autoguardado', () => {
     expect(almacen.estado.dia).toBe(2)
   })
 
+  it('si alFallar lanza, el autoguardado no se queda bloqueado', async () => {
+    const memoria = new AlmacenMemoria()
+    const guardado = crearGuardado(memoria, () => 1)
+    const almacen = crearAlmacen(inicial)
+    const tareas: Array<() => void> = []
+    const auto = instalarAutoguardado(
+      almacen,
+      guardado,
+      () => {
+        throw new Error('el aviso falla')
+      },
+      (t) => tareas.push(t),
+    )
+    const guardar = memoria.guardar.bind(memoria)
+    memoria.guardar = () => Promise.reject(new Error('disco lleno'))
+    almacen.despachar({ tipo: 'Dormir' })
+    tareas.shift()?.()
+    await auto.inactivo()
+    memoria.guardar = guardar
+    almacen.despachar({ tipo: 'Dormir' })
+    expect(tareas).toHaveLength(1)
+    tareas.shift()?.()
+    await auto.inactivo()
+    expect((await guardado.cargarPartida()).estado.dia).toBe(3)
+  })
+
   it('al detener deja de guardar', () => {
     const { almacen, auto, tareas } = montaje()
     auto.detener()

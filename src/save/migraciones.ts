@@ -1,4 +1,4 @@
-import { CONFIG_TIEMPO, VERSION_FORMATO } from '../core'
+import { CONFIG_TIEMPO } from '../core'
 import { ErrorGuardado, VERSION_DOCUMENTO } from './documento'
 
 type Bruto = Record<string, unknown>
@@ -8,7 +8,7 @@ export type Migracion = (estado: Bruto) => Bruto
 
 /**
  * Registro de migraciones: la clave es la versión de origen. Para subir `VERSION_DOCUMENTO`,
- * añade aquí la entrada `n → n+1`; `migraciones.test.ts` comprueba que no falta ninguna.
+ * añade aquí la entrada `n → n+1`; `guardado.test.ts` comprueba que no falta ninguna.
  */
 export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   // v1 → v2 (plantilla): completa los campos opcionales con su valor por defecto. El campo
@@ -17,7 +17,7 @@ export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
     const casillas = typeof estado['zonas'] === 'string' ? estado['zonas'].length : 0
     return {
       ...estado,
-      versionFormato: VERSION_FORMATO,
+      versionFormato: 12, // literal: el formato del estado en v2, no el vigente
       pausarEnPlano: estado['pausarEnPlano'] ?? CONFIG_TIEMPO.pausarEnPlano,
       nivelRegadera: estado['nivelRegadera'] ?? 1,
       caminos: estado['caminos'] ?? '.'.repeat(casillas),

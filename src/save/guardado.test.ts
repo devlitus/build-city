@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { aplicarComando, crearEstadoInicial, VERSION_FORMATO, type EstadoJuego } from '../core'
 import {
   ErrorGuardado,
+  FORMATO_POR_DOCUMENTO,
   leerDocumento,
   serializarDocumento,
   sumaDe,
@@ -165,6 +166,24 @@ describe('guardado', () => {
     expect(conCaja['nivelRegadera']).toBe(1)
   })
 
+  it('documento actual con versionFormato distinto → estado-invalido', async () => {
+    const { almacen, guardado } = nuevo()
+    for (const versionFormato of [11, 13]) {
+      const estado = { ...inicial, versionFormato }
+      await almacen.guardar(
+        'partida-1',
+        JSON.stringify({
+          formato: 'raices3d-partida',
+          version: VERSION_DOCUMENTO,
+          guardadoEn: 1,
+          suma: sumaDe(JSON.stringify(estado)),
+          estado,
+        }),
+      )
+      await expect(guardado.cargarPartida()).rejects.toMatchObject({ codigo: 'estado-invalido' })
+    }
+  })
+
   it('versión desconocida o futura → error claro', async () => {
     const { almacen, guardado } = nuevo()
     for (const version of [0, VERSION_DOCUMENTO + 1, 1.5]) {
@@ -187,6 +206,11 @@ describe('guardado', () => {
 })
 
 describe('migraciones', () => {
+  it('FORMATO_POR_DOCUMENTO liga la versión del documento con la del estado', () => {
+    expect(FORMATO_POR_DOCUMENTO[VERSION_DOCUMENTO]).toBe(VERSION_FORMATO)
+    expect(FORMATO_POR_DOCUMENTO[1]).toBe(11)
+  })
+
   it('hay una migración para cada versión anterior a la actual', () => {
     for (let v = 1; v < VERSION_DOCUMENTO; v++) expect(MIGRACIONES[v]).toBeTypeOf('function')
   })
