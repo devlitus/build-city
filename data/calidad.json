@@ -1,0 +1,20 @@
+{
+  "bajo": {
+    "sombras": { "activas": false, "mapa": 512 },
+    "distancia": 0.6,
+    "densidadHierba": 0.35,
+    "radioHierba": 40
+  },
+  "medio": {
+    "sombras": { "activas": true, "mapa": 1024 },
+    "distancia": 0.85,
+    "densidadHierba": 0.7,
+    "radioHierba": 60
+  },
+  "alto": {
+    "sombras": { "activas": true, "mapa": 2048 },
+    "distancia": 1,
+    "densidadHierba": 1,
+    "radioHierba": 75
+  }
+}

@@ -198,5 +198,24 @@
     "mano": "Mano",
     "hacha": "Hacha",
     "pico": "Pico"
+  },
+  "titulo": {
+    "nombre": "Raíces 3D",
+    "subtitulo": "Granja y construcción en el valle",
+    "nuevaPartida": "Nueva partida",
+    "continuar": "Continuar",
+    "ajustes": "Ajustes"
+  },
+  "ajustes": {
+    "titulo": "Ajustes",
+    "cerrar": "Cerrar",
+    "ayudaTecla": "O: abrir o cerrar los ajustes",
+    "sensibilidad": "Sensibilidad del ratón",
+    "invertirRaton": "Invertir el ratón (eje vertical)",
+    "calidad": "Calidad gráfica",
+    "calidadNivel": { "bajo": "Baja", "medio": "Media", "alto": "Alta" },
+    "calidadAyuda": "Sombras, distancia de dibujo y hierba. Se aplica al instante.",
+    "volumen": "Volumen",
+    "pausarEnPlano": "Pausar el tiempo en Modo Plano"
   }
 }

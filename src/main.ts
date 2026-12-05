@@ -1,4 +1,6 @@
-import { crearEstadoInicial } from './core'
+import { crearEstadoInicial, type EstadoJuego } from './core'
+import { canalAjustes } from './juego/ajustes'
+import { enlazarAjustes, instalarTeclaAjustes } from './juego/enlazar-ajustes'
 import { crearAlmacen } from './juego/almacen'
 import { iniciarBucle } from './juego/bucle'
 import { CONFIG_BUCLE } from './juego/config-bucle'
@@ -19,17 +21,19 @@ import { instalarTeclasTiempo } from './juego/tiempo'
 import { avisoGuardado } from './juego/aviso-guardado'
 import { guardadoDelNavegador } from './juego/partida'
 import { instalarAutoguardado } from './save/autoguardado'
-import { montarUi } from './ui/montar'
+import { montarTitulo, montarUi } from './ui/montar'
 import type { CamaraDepuracion } from './world/camaras/depuracion'
 import { crearEscena } from './world/escena'
 
-/** Semilla provisional hasta que exista la pantalla de nueva partida. */
+/** Semilla provisional de la nueva partida hasta que exista la elección de semilla. */
 const SEMILLA_PROVISIONAL = 1
 
-const contenedor = document.getElementById('juego')
-if (contenedor) {
-  Object.assign(contenedor.style, { position: 'fixed', inset: '0' })
-  const almacen = crearAlmacen(crearEstadoInicial({ semilla: SEMILLA_PROVISIONAL }))
+/**
+ * Crea la partida (almacén, escena, entrada, interfaz y bucle) a partir de un estado. Se llama al
+ * elegir en el título, no antes: hasta entonces no hay escena ni bucle.
+ */
+function iniciarPartida(contenedor: HTMLElement, estado: EstadoJuego): void {
+  const almacen = crearAlmacen(estado)
   const escena = crearEscena(contenedor, almacen)
 
   // Guarda al dormir o desmayarse, fuera del despacho del comando (no bloquea el juego).
@@ -74,6 +78,7 @@ if (contenedor) {
     () => document.pointerLockElement === renderer.domElement,
   )
   instalarTeclaModo(almacen)
+  instalarTeclaAjustes(canalAjustes)
   instalarTeclasHerramientaPlano(almacen)
   enlazarConstruccion(edificioElegido, herramientaPlano)
   enlazarEdicion(herramientaPlano)
@@ -81,13 +86,20 @@ if (contenedor) {
   instalarEntrada(window, teclas)
   const ui = document.getElementById('ui')
   if (ui) montarUi(ui, almacen)
+  enlazarAjustes(canalAjustes, {
+    almacen,
+    escena,
+    liberarPuntero: () => {
+      if (document.pointerLockElement) document.exitPointerLock()
+    },
+  })
 
   iniciarBucle({
     almacen,
     // En cada paso fijo: guarda la posición previa (para interpolar) y envía el movimiento.
     alPaso: () => {
       escena.marcarPaso()
-      if (camaraLibre?.activa) return
+      if (camaraLibre?.activa || canalAjustes.abierto) return
       const { dx, dy } = direccionRelativa(teclas, escena.yawCamara())
       if (dx === 0 && dy === 0) return
       almacen.despachar({
@@ -107,4 +119,27 @@ if (contenedor) {
       contarFps?.()
     },
   })
+}
+
+const contenedor = document.getElementById('juego')
+if (contenedor) {
+  Object.assign(contenedor.style, { position: 'fixed', inset: '0' })
+  const ui = document.getElementById('ui')
+  const empezar = (estado: EstadoJuego): void => {
+    iniciarPartida(contenedor, estado)
+  }
+  const nueva = (): void => empezar(crearEstadoInicial({ semilla: SEMILLA_PROVISIONAL }))
+  if (ui) {
+    const quitarTitulo = montarTitulo(ui, {
+      // Sin guardado real todavía: M8-T04 conectará puedeContinuar y alContinuar con la partida guardada.
+      puedeContinuar: false,
+      alContinuar: () => undefined,
+      alNuevaPartida: () => {
+        quitarTitulo()
+        nueva()
+      },
+    })
+  } else {
+    nueva()
+  }
 }
