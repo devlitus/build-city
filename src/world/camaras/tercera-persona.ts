@@ -1,5 +1,6 @@
 import type { PerspectiveCamera } from 'three'
 import type { FuncionAltura } from '../terreno/altura'
+import { movimientoVertical, sensibilidadEfectiva } from '../../juego/ajustes'
 import { DATOS_CAMARA, type DatosCamara } from './camara-datos'
 import type { Pose } from './transicion'
 import {
@@ -20,6 +21,8 @@ export interface TerceraPersona {
    * *pointer lock* y no toca la cámara.
    */
   habilitada: boolean
+  /** Ajustes del ratón: factor sobre la sensibilidad base e inversión del eje vertical. */
+  fijarRaton(factor: number, invertir: boolean): void
   /** Hacia dónde mira la cámara en el suelo (rad); 0 = norte, crece a la derecha. */
   readonly yaw: number
   /**
@@ -44,6 +47,8 @@ export function crearTerceraPersona(
   datos: DatosCamara = DATOS_CAMARA,
 ): TerceraPersona {
   let habilitada = true
+  let sensibilidad = datos.sensibilidad
+  let invertir = false
   let yaw = 0
   let inclinacion = datos.inclinacion.inicial
   let distancia = datos.distancia.inicial
@@ -54,11 +59,11 @@ export function crearTerceraPersona(
 
   const bloqueado = (): boolean => document.pointerLockElement === elemento
   const girar = (dx: number, dy: number): void => {
-    yaw = aplicarGiro(yaw, dx, datos.sensibilidad)
+    yaw = aplicarGiro(yaw, dx, sensibilidad)
     inclinacion = aplicarInclinacion(
       inclinacion,
-      dy,
-      datos.sensibilidad,
+      movimientoVertical(dy, invertir),
+      sensibilidad,
       datos.inclinacion.min,
       datos.inclinacion.max,
     )
@@ -114,6 +119,10 @@ export function crearTerceraPersona(
   elemento.addEventListener('wheel', alRodar, { passive: false })
 
   return {
+    fijarRaton(factor, invertirEje) {
+      sensibilidad = sensibilidadEfectiva(datos.sensibilidad, factor)
+      invertir = invertirEje
+    },
     get habilitada() {
       return habilitada
     },
