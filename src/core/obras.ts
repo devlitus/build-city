@@ -12,7 +12,7 @@ import {
 import { crecerPlantones } from './recursos'
 import { energiaAlEmpezarDia, type MotivoCambioDeDia } from './energia'
 import type { EstadoJuego } from './estado'
-import { crecerPlantas, type EventoPlantaMarchita } from './riego'
+import { crecerPlantas, type EventoCultivoListo, type EventoPlantaMarchita } from './riego'
 import { casillaBloqueada, mapaTransitabilidad, type MapaTransitabilidad } from './mapa'
 import { ORIENTACION_INICIAL, personajeEnAparicion, type Personaje } from './personaje'
 import { cobrarVenta, type EventoVentaCobrada } from './venta'
@@ -208,7 +208,9 @@ export function empezarDiaSiguiente(
   motivo: MotivoCambioDeDia,
 ): {
   readonly estado: EstadoJuego
-  readonly eventos: readonly (ObraTerminada | EventoPlantaMarchita | EventoVentaCobrada)[]
+  readonly eventos: readonly (
+    ObraTerminada | EventoPlantaMarchita | EventoCultivoListo | EventoVentaCobrada
+  )[]
 } {
   // Primero crece lo plantado: con el día viejo y el riego de hoy aún marcado.
   const c = crecerPlantas(estado)
