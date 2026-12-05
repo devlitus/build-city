@@ -4,7 +4,7 @@ import { parcelaComprable } from './parcelas'
 import { aplicarZonas, CARACTER_SIN_ZONA, CARACTER_ZONA, ZONAS, type Zona } from './zonas'
 import { moverPersonaje } from './personaje'
 import { colocarCaminos, factorVelocidadEn, quitarCaminos, type CasillaCamino } from './caminos'
-import { nivelRegaderaDe, type EventoPlantaMarchita } from './riego'
+import { nivelRegaderaDe, type EventoCultivoListo, type EventoPlantaMarchita } from './riego'
 import { empezarDiaSiguiente, type ObraTerminada } from './obras'
 import { comprobarDormir, type ErrorDormir } from './dormir'
 import { colocacionValida, type MotivoColocacion } from './construccion'
@@ -188,6 +188,8 @@ export type EventoJuego =
   | ObraTerminada
   /** Al empezar el día, una planta sin agua llegó a su límite y se marchitó (en orden de casilla). */
   | EventoPlantaMarchita
+  /** Al empezar el día, una planta regada maduró (ya se puede cosechar; en orden de casilla). */
+  | EventoCultivoListo
   | { readonly tipo: 'parcela-comprada'; readonly indice: number; readonly precio: number }
   /** Zona pintada o borrada; `casillas` es el número de casillas que cambiaron. */
   | { readonly tipo: 'zonas-cambiadas'; readonly casillas: number }

@@ -230,11 +230,11 @@ type CanalCaja = Pick<CanalPanelCaja, 'abierto' | 'abrir' | 'cerrar'>
  * Instala E (en `objetivo`): según `accionDeE` abre o cierra el panel de la caja de envío (al
  * abrirlo libera el ratón con `liberarRaton`); con la herramienta no hace nada (la atiende
  * `instalarUsoHerramienta`). También cierra el panel con Esc y cuando el personaje ya no está
- * junto a una caja. Solo lee el almacén y mueve el canal de la interfaz. Devuelve la función que
+ * junto a una caja. Con «dormir» envía `Dormir`. Devuelve la función que
  * quita los oyentes.
  */
 export function instalarAccionE(
-  almacen: Pick<Almacen, 'estado' | 'suscribir'>,
+  almacen: Pick<Almacen, 'estado' | 'suscribir' | 'despachar'>,
   canal: CanalCaja,
   liberarRaton: () => void,
   objetivo: Pick<Window, 'addEventListener' | 'removeEventListener'> = window,
@@ -251,6 +251,10 @@ export function instalarAccionE(
     e.preventDefault()
     if (accion.tipo === 'cerrar-caja') {
       canal.cerrar()
+      return
+    }
+    if (accion.tipo === 'dormir') {
+      almacen.despachar({ tipo: 'Dormir' })
       return
     }
     liberarRaton()

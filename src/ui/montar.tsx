@@ -11,7 +11,7 @@ import { Reloj } from './hud/Reloj'
 import { Herramientas } from './hud/Herramientas'
 import { Avisos } from './hud/Avisos'
 import { Aviso } from './hud/Aviso'
-import { Desmayo } from './hud/Desmayo'
+import { ResumenDia } from './ResumenDia'
 import { AvisoGuardado } from './hud/AvisoGuardado'
 import { avisoGuardado } from '../juego/aviso-guardado'
 
@@ -64,7 +64,7 @@ export function montarUi(
       <Avisos almacen={almacen} />
       <Aviso almacen={almacen} caja={panelCaja} />
       <Estado almacen={almacen} />
-      <Desmayo almacen={almacen} />
+      <ResumenDia almacen={almacen} />
       <PanelCaja almacen={almacen} canal={panelCaja} />
       <AvisoGuardado canal={avisoGuardado} />
       <PanelParcela almacen={almacen} canal={seleccionParcela} />
