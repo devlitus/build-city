@@ -1,4 +1,4 @@
-import { juntoACaja, type EstadoJuego } from '../core'
+import { mirandoACaja, type EstadoJuego } from '../core'
 
 /**
  * Qué hace la tecla **E** ahora (pura). Hoy: abrir o cerrar la caja de envío junto a una caja
@@ -10,7 +10,7 @@ export type AccionE =
   | { readonly tipo: 'herramienta' }
 
 /**
- * Decide la acción de E. Con el panel de la caja abierto, E lo cierra. Fuera del Modo Vida
+ * Decide la acción de E: abre la caja solo si la casilla de enfrente es de una caja terminada. Con el panel de la caja abierto, E lo cierra. Fuera del Modo Vida
  * siempre es la herramienta (el comando la rechazará como siempre).
  */
 export function accionDeE(
@@ -18,6 +18,6 @@ export function accionDeE(
   cajaAbierta = false,
 ): AccionE {
   if (cajaAbierta) return { tipo: 'cerrar-caja' }
-  if (estado.modo === 'vida' && juntoACaja(estado)) return { tipo: 'abrir-caja' }
+  if (estado.modo === 'vida' && mirandoACaja(estado)) return { tipo: 'abrir-caja' }
   return { tipo: 'herramienta' }
 }

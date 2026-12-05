@@ -62,7 +62,7 @@ export function PanelCaja({
   const textoError = (e: string) => {
     const clave = `caja.error.${e}`
     const texto = t(clave)
-    return texto === clave ? undefined : texto
+    return texto === clave ? t('caja.error.otro') : texto
   }
 
   return (
@@ -152,7 +152,7 @@ export function PanelCaja({
       <div style={{ marginTop: '10px', color: 'var(--ui-acento)', fontWeight: 600 }}>
         {t('caja.total')}: {monedas(d.total)}
       </div>
-      {error !== undefined && textoError(error) !== undefined && (
+      {error !== undefined && (
         <div role="alert" style={{ color: 'var(--ui-alerta)', marginTop: '6px' }}>
           {textoError(error)}
         </div>

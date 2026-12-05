@@ -167,6 +167,7 @@
     "limpiarMarchita": "E — Quitar planta marchita",
     "plantarPlanton": "E — Plantar plantón",
     "cajaEnvio": "E — Caja de envío",
+    "cerrarCaja": "E — Cerrar",
     "cansancio": "Estás demasiado cansado",
     "comprarParaTalar": "Compra esta parcela para talar (Tab → Modo Plano)",
     "comprarParaPicar": "Compra esta parcela para picar (Tab → Modo Plano)",
@@ -199,7 +200,14 @@
     "venta": "Venta cobrada: {n} monedas",
     "error": {
       "inventario-lleno": "La mochila está llena.",
-      "lejos-de-la-caja": "Estás demasiado lejos de la caja."
+      "lejos-de-la-caja": "Estás demasiado lejos de la caja.",
+      "sin-objetos": "No hay tantas unidades.",
+      "no-es-producto": "Solo se pueden vender productos de la cosecha.",
+      "solo-en-vida": "Solo puedes usar la caja en el Modo Vida.",
+      "limite-de-recursos": "No cabe tanta cantidad en la caja.",
+      "parametro-invalido": "Cantidad no válida.",
+      "estado-invalido": "No se puede usar la caja ahora.",
+      "otro": "No se puede hacer eso ahora."
     }
   },
   "objetos": {

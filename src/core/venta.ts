@@ -2,6 +2,7 @@ import { CONFIG_CULTIVOS } from './datos/cultivos'
 import { CULTIVOS } from './datos/claves'
 import { defEdificio, edificiosValidos, huellaDe, rotacionDe } from './edificios'
 import type { EstadoJuego } from './estado'
+import { casillaDeEnfrente } from './personaje'
 import {
   anadirObjeto,
   capacidadInventario,
@@ -134,6 +135,23 @@ export function juntoACaja(estado: Pick<EstadoJuego, 'personaje' | 'edificios'>)
     const def = defEdificio(e.tipo)
     if (!def) continue
     if (distanciaAHuella(px, py, huellaDe(def, e.x, e.y, rotacionDe(e))) <= 1) return true
+  }
+  return false
+}
+
+/** ¿Cae la casilla de enfrente del personaje en la huella de una caja de envío terminada? */
+export function mirandoACaja(estado: Pick<EstadoJuego, 'personaje' | 'edificios'>): boolean {
+  const p = estado.personaje
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Array.isArray(estado.edificios)) {
+    return false
+  }
+  const c = casillaDeEnfrente(p)
+  for (const e of estado.edificios) {
+    if (e.tipo !== 'caja-envio' || e.obra !== null) continue
+    const def = defEdificio(e.tipo)
+    if (!def) continue
+    const h = huellaDe(def, e.x, e.y, rotacionDe(e))
+    if (c.x >= h.x0 && c.x <= h.x1 && c.y >= h.y0 && c.y <= h.y1) return true
   }
   return false
 }

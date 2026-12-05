@@ -47,7 +47,7 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
       <Reloj almacen={almacen} />
       <Herramientas almacen={almacen} />
       <Avisos almacen={almacen} />
-      <Aviso almacen={almacen} />
+      <Aviso almacen={almacen} caja={panelCaja} />
       <Estado almacen={almacen} />
       <Desmayo almacen={almacen} />
       <PanelCaja almacen={almacen} canal={panelCaja} />
