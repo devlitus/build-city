@@ -1,6 +1,7 @@
 import type { EstadoJuego } from '../core'
 import {
   exportarPartida,
+  guardarImportada,
   importarPartida,
   MAX_CARACTERES_ARCHIVO,
   nombreArchivo,
@@ -16,8 +17,8 @@ export interface ControlArchivo {
   readonly maxCaracteres: number
   /** Valida el texto de un archivo con la misma lógica que la carga; no toca nada. */
   validar(texto: string): ResultadoImportacion
-  /** Guarda el estado importado como partida actual y arranca con él. Lanza si no se puede guardar. */
-  aplicar(estado: EstadoJuego): Promise<void>
+  /** Valida de nuevo, guarda como partida actual y arranca con ella. Lanza si no es válido o no se guarda. */
+  aplicar(texto: string): Promise<void>
 }
 
 export interface OpcionesControlArchivo {
@@ -41,9 +42,10 @@ export function crearControlArchivo(o: OpcionesControlArchivo): ControlArchivo {
       : undefined,
     maxCaracteres: MAX_CARACTERES_ARCHIVO,
     validar: importarPartida,
-    async aplicar(estado) {
-      await o.guardado.guardar(estado)
-      o.alAplicar(estado)
+    async aplicar(texto) {
+      const r = await guardarImportada(o.guardado, texto)
+      if (r.tipo !== 'ok') throw new Error(`Archivo rechazado: ${r.motivo}`)
+      o.alAplicar(r.estado)
     },
   }
 }

@@ -17,12 +17,24 @@ export interface CanalAvisoGuardado {
 
 export function crearCanalAvisoGuardado(): CanalAvisoGuardado {
   const oyentes = new Set<OyenteAvisoGuardado>()
+  // Último aviso publicado sin nadie escuchando (p. ej. al cargar antes de montar la interfaz):
+  // se entrega al primer oyente que se suscriba.
+  let pendiente: AvisoGuardadoActual | undefined
   return {
     publicar(aviso) {
+      if (oyentes.size === 0) {
+        pendiente = aviso
+        return
+      }
       for (const o of [...oyentes]) o(aviso)
     },
     suscribir(oyente) {
       oyentes.add(oyente)
+      if (pendiente !== undefined) {
+        const aviso = pendiente
+        pendiente = undefined
+        oyente(aviso)
+      }
       return () => {
         oyentes.delete(oyente)
       }

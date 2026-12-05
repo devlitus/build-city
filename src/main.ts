@@ -20,7 +20,7 @@ import { edificioElegido } from './juego/edificio-elegido'
 import { instalarEleccionSemilla } from './juego/semillas'
 import { instalarTeclaModo } from './juego/modo'
 import { instalarTeclasTiempo } from './juego/tiempo'
-import { avisoGuardado } from './juego/aviso-guardado'
+import { avisoGuardado, type AvisoGuardadoActual } from './juego/aviso-guardado'
 import {
   CLAVE_CONTINUAR_AL_RECARGAR,
   crearControlArchivo,
@@ -152,19 +152,40 @@ function iniciarPartida(contenedor: HTMLElement, estado: EstadoJuego): void {
   })
 }
 
+interface Cargada {
+  readonly estado: EstadoJuego
+  /** Avisos de la carga (copias dañadas): se publican cuando ya está montado el HUD. */
+  readonly avisos: readonly AvisoGuardadoActual[]
+}
+
 /** Carga la partida guardada; si falla avisa y devuelve `undefined` (el título sigue). */
-async function cargarOAvisar(): Promise<EstadoJuego | undefined> {
+async function cargarOAvisar(): Promise<Cargada | undefined> {
+  const avisos: AvisoGuardadoActual[] = []
   try {
-    return await cargarPartida()
+    const estado = await cargarPartida(guardadoDelNavegador(), (a) => avisos.push(a))
+    return { estado, avisos }
   } catch {
     avisoGuardado.publicar({ clave: 'guardado.falloCarga', valores: {} })
     return undefined
   }
 }
 
+/** ¿Hay marca de «continuar al recargar»? La quita al leerla. Tolera `sessionStorage` bloqueado. */
+function tomarMarcaRecarga(): boolean {
+  try {
+    const hay = sessionStorage.getItem(CLAVE_CONTINUAR_AL_RECARGAR) !== null
+    if (hay) sessionStorage.removeItem(CLAVE_CONTINUAR_AL_RECARGAR)
+    return hay
+  } catch {
+    return false
+  }
+}
+
 async function arrancar(contenedor: HTMLElement): Promise<void> {
   Object.assign(contenedor.style, { position: 'fixed', inset: '0' })
   const ui = document.getElementById('ui')
+  // Cerrojo: tras elegir (continuar o nueva) no se admite otra elección hasta saber si falló.
+  let eligiendo = false
   const empezar = (estado: EstadoJuego): void => {
     iniciarPartida(contenedor, estado)
   }
@@ -175,31 +196,37 @@ async function arrancar(contenedor: HTMLElement): Promise<void> {
   }
 
   // Tras importar una partida en juego se recarga la página: se continúa sin pasar por el título.
-  if (sessionStorage.getItem(CLAVE_CONTINUAR_AL_RECARGAR) !== null) {
-    sessionStorage.removeItem(CLAVE_CONTINUAR_AL_RECARGAR)
-    const estado = await cargarOAvisar()
-    if (estado) {
-      empezar(estado)
+  if (tomarMarcaRecarga()) {
+    const cargada = await cargarOAvisar()
+    if (cargada) {
+      empezar(cargada.estado)
+      for (const a of cargada.avisos) avisoGuardado.publicar(a)
       return
     }
   }
 
   const puedeContinuar = await hayPartida()
-  const continuar = (estado: EstadoJuego): void => {
+  const continuar = (cargada: Cargada): void => {
     quitarTitulo()
     canalAjustes.cerrar()
-    empezar(estado)
+    empezar(cargada.estado)
+    for (const a of cargada.avisos) avisoGuardado.publicar(a)
   }
   const quitarTitulo = montarTitulo(
     ui,
     {
       puedeContinuar,
       alContinuar: () => {
-        void cargarOAvisar().then((estado) => {
-          if (estado) continuar(estado)
+        if (eligiendo) return
+        eligiendo = true
+        void cargarOAvisar().then((cargada) => {
+          if (cargada) continuar(cargada)
+          else eligiendo = false
         })
       },
       alNuevaPartida: () => {
+        if (eligiendo) return
+        eligiendo = true
         quitarTitulo()
         nueva()
       },
@@ -208,10 +235,28 @@ async function arrancar(contenedor: HTMLElement): Promise<void> {
       guardado: guardadoDelNavegador(),
       ahora: () => Date.now(),
       descargar: descargarJson,
-      alAplicar: continuar,
+      alAplicar: (estado) => {
+        eligiendo = true
+        continuar({ estado, avisos: [] })
+      },
     }),
   )
 }
 
 const contenedor = document.getElementById('juego')
-if (contenedor) void arrancar(contenedor)
+if (contenedor) {
+  arrancar(contenedor).catch((error: unknown) => {
+    // Que un fallo al arrancar no deje la pantalla en blanco: título sin «Continuar».
+    console.error(error)
+    const ui = document.getElementById('ui')
+    if (!ui) return
+    const quitar = montarTitulo(ui, {
+      puedeContinuar: false,
+      alContinuar: () => undefined,
+      alNuevaPartida: () => {
+        quitar()
+        iniciarPartida(contenedor, crearEstadoInicial({ semilla: SEMILLA_PROVISIONAL }))
+      },
+    })
+  })
+}

@@ -1,4 +1,4 @@
-import { VERSION_FORMATO, type EstadoJuego } from '../core'
+import type { EstadoJuego } from '../core'
 import {
   FORMATO_DOCUMENTO,
   leerDocumento,
@@ -6,19 +6,22 @@ import {
   VERSION_DOCUMENTO,
 } from './documento'
 import type { Guardado } from './guardado'
-import { migrar } from './migraciones'
+import { estadoDeDocumento } from './validacion'
 
 /** Tamaño máximo de un archivo importado (caracteres): una partida real ocupa mucho menos. */
 export const MAX_CARACTERES_ARCHIVO = 5 * 1024 * 1024
 
 /** Por qué se rechaza un archivo (la interfaz lo traduce con `archivo.motivo.<código>`). */
-export type MotivoRechazo =
-  | 'demasiado-grande'
-  | 'json-roto'
-  | 'formato-ajeno'
-  | 'danado'
-  | 'version-futura'
-  | 'estado-invalido'
+export const MOTIVOS_RECHAZO = [
+  'demasiado-grande',
+  'json-roto',
+  'formato-ajeno',
+  'danado',
+  'version-futura',
+  'estado-invalido',
+] as const
+
+export type MotivoRechazo = (typeof MOTIVOS_RECHAZO)[number]
 
 export interface ResumenPartida {
   readonly dia: number
@@ -62,25 +65,15 @@ export function importarPartida(texto: string): ResultadoImportacion {
   }
   const lectura = leerDocumento(texto)
   if (lectura.tipo !== 'ok') return rechazo('danado')
-  const { version, estado: crudo } = lectura.documento
-  if (version > VERSION_DOCUMENTO) return rechazo('version-futura')
-  let estado
+  if (lectura.documento.version > VERSION_DOCUMENTO) return rechazo('version-futura')
+  let estado: EstadoJuego
   try {
-    estado = migrar(crudo, version)
+    estado = estadoDeDocumento(lectura.documento)
   } catch {
-    // Versión inferior a 1, estado no objeto o migración ausente.
+    // Versión inferior a 1, estado que no es objeto, migración ausente o campos inválidos.
     return rechazo('estado-invalido')
   }
-  if (
-    estado['versionFormato'] !== VERSION_FORMATO ||
-    !Number.isSafeInteger(estado['dia']) ||
-    typeof estado['dinero'] !== 'number' ||
-    !Number.isFinite(estado['dinero'])
-  ) {
-    return rechazo('estado-invalido')
-  }
-  const final = estado as unknown as EstadoJuego
-  return { tipo: 'ok', estado: final, resumen: { dia: final.dia, dinero: final.dinero } }
+  return { tipo: 'ok', estado, resumen: { dia: estado.dia, dinero: estado.dinero } }
 }
 
 /**

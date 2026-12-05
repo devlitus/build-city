@@ -5,8 +5,10 @@ import {
   guardarImportada,
   importarPartida,
   MAX_CARACTERES_ARCHIVO,
+  MOTIVOS_RECHAZO,
   nombreArchivo,
 } from './archivo'
+import { t } from '../ui/textos'
 import { serializarDocumento, sumaDe } from './documento'
 import { crearGuardado } from './guardado'
 import { AlmacenMemoria } from './memoria'
@@ -72,6 +74,14 @@ describe('archivo inválido se rechaza', () => {
   })
   it('demasiado grande', () => {
     expect(motivo(' '.repeat(MAX_CARACTERES_ARCHIVO + 1))).toBe('demasiado-grande')
+  })
+})
+
+describe('textos de los motivos', () => {
+  it('hay un texto archivo.motivo.<código> para cada motivo', () => {
+    for (const m of MOTIVOS_RECHAZO) {
+      expect(t(`archivo.motivo.${m}`), m).not.toBe(`archivo.motivo.${m}`)
+    }
   })
 })
 

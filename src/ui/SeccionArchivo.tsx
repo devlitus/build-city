@@ -1,5 +1,4 @@
 import { useState } from 'preact/hooks'
-import type { EstadoJuego } from '../core'
 import type { ControlArchivo } from '../juego/archivo-partida'
 import type { ResumenPartida } from '../save/archivo'
 import { t } from './textos'
@@ -17,7 +16,7 @@ const estiloBoton = {
 } as const
 
 interface Pendiente {
-  readonly estado: EstadoJuego
+  readonly texto: string
   readonly resumen: ResumenPartida
 }
 
@@ -49,7 +48,7 @@ export function SeccionArchivo({ control }: { readonly control: ControlArchivo }
       return
     }
     const r = control.validar(texto)
-    if (r.tipo === 'ok') setPendiente({ estado: r.estado, resumen: r.resumen })
+    if (r.tipo === 'ok') setPendiente({ texto, resumen: r.resumen })
     else setError(t(`archivo.motivo.${r.motivo}`))
   }
 
@@ -57,7 +56,7 @@ export function SeccionArchivo({ control }: { readonly control: ControlArchivo }
     if (!pendiente) return
     setOcupado(true)
     try {
-      await control.aplicar(pendiente.estado)
+      await control.aplicar(pendiente.texto)
     } catch {
       setError(t('archivo.falloGuardar'))
       setPendiente(undefined)

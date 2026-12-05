@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { crearEstadoInicial } from '../core'
+import { exportarPartida } from '../save/archivo'
 import { crearGuardado } from '../save/guardado'
 import { AlmacenMemoria } from '../save/memoria'
 import { crearControlArchivo } from './archivo-partida'
@@ -36,8 +37,15 @@ describe('control de archivo', () => {
 
   it('aplicar guarda el estado y luego reinicia con él', async () => {
     const { control, guardado, alAplicar } = montar(false)
-    await control.aplicar(estado)
+    await control.aplicar(exportarPartida(estado, 1))
     expect((await guardado.cargarPartida()).estado).toEqual(estado)
     expect(alAplicar).toHaveBeenCalledWith(estado)
+  })
+
+  it('aplicar un archivo inválido lanza, no guarda y no reinicia', async () => {
+    const { control, guardado, alAplicar } = montar(false)
+    await expect(control.aplicar('{roto')).rejects.toThrow()
+    expect(await guardado.hayPartida()).toBe(false)
+    expect(alAplicar).not.toHaveBeenCalled()
   })
 })
