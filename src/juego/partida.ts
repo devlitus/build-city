@@ -1,7 +1,7 @@
 import type { EstadoJuego } from '../core'
 import { crearGuardado, type Guardado } from '../save/guardado'
 import { crearAlmacenIndexedDb } from '../save/indexeddb'
-import { avisoDeCarga, avisoGuardado } from './aviso-guardado'
+import { avisoDeCarga, avisoGuardado, type AvisoGuardadoActual } from './aviso-guardado'
 
 let guardadoReal: Guardado | undefined
 
@@ -26,9 +26,10 @@ export async function hayPartida(guardado: Guardado = guardadoDelNavegador()): P
  */
 export async function cargarPartida(
   guardado: Guardado = guardadoDelNavegador(),
+  publicar: (aviso: AvisoGuardadoActual) => void = (a) => avisoGuardado.publicar(a),
 ): Promise<EstadoJuego> {
   const r = await guardado.cargarPartida()
   const aviso = avisoDeCarga(r.copiasCorruptas)
-  if (aviso !== undefined) avisoGuardado.publicar(aviso)
+  if (aviso !== undefined) publicar(aviso)
   return r.estado
 }

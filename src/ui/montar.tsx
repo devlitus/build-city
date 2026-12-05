@@ -36,6 +36,7 @@ import { trazoPlano } from '../juego/trazo-plano'
 import { Trazo } from './plano/Trazo'
 import { Acciones } from './plano/Acciones'
 import { Ajustes } from './Ajustes'
+import type { ControlArchivo } from '../juego/archivo-partida'
 import { Titulo, type PropiedadesTitulo } from './Titulo'
 import { canalAjustes } from '../juego/ajustes'
 
@@ -49,7 +50,11 @@ function aplicarPaleta(contenedor: HTMLElement): void {
 }
 
 /** Monta el HUD en `contenedor` (`#ui`). Los colores salen de la paleta como variables CSS. */
-export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void {
+export function montarUi(
+  contenedor: HTMLElement,
+  almacen: FuenteDespacho,
+  archivo?: ControlArchivo,
+): void {
   aplicarPaleta(contenedor)
   contenedor.style.pointerEvents = 'none'
   render(
@@ -72,7 +77,7 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
         edicion={edicionPlano}
       />
       <Acciones almacen={almacen} canal={edicionPlano} herramienta={herramientaPlano} />
-      <Ajustes canal={canalAjustes} />
+      <Ajustes canal={canalAjustes} archivo={archivo} />
     </>,
     contenedor,
   )
@@ -82,13 +87,15 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
 export function montarTitulo(
   contenedor: HTMLElement,
   props: Omit<PropiedadesTitulo, 'canalAjustes'>,
+  archivo?: ControlArchivo,
 ): () => void {
   aplicarPaleta(contenedor)
   contenedor.style.pointerEvents = 'none'
   render(
     <>
       <Titulo {...props} canalAjustes={canalAjustes} />
-      <Ajustes canal={canalAjustes} />
+      <AvisoGuardado canal={avisoGuardado} />
+      <Ajustes canal={canalAjustes} archivo={archivo} />
     </>,
     contenedor,
   )
