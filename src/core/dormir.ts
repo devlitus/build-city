@@ -3,6 +3,7 @@ import { energiaValida } from './energia'
 import type { EstadoJuego } from './estado'
 import { rotacionDe } from './edificios'
 import { hogarTerminado, personajeAlDespertar, puertaDe } from './obras'
+import { casillaDeEnfrente } from './personaje'
 
 /** Motivos por los que `Dormir` se rechaza (los textos están en `src/ui/textos/es.json`). */
 export type ErrorDormir =
@@ -60,4 +61,13 @@ export function juntoALaCama(estado: EstadoJuego): boolean {
   return [casillaDeCama(estado), casillaDePuerta(estado)].some(
     (c) => Math.max(Math.abs(px - c.x), Math.abs(py - c.y)) <= 1,
   )
+}
+
+/**
+ * ¿Cae la casilla de enfrente del personaje en la cama o en la puerta del hogar? Evita que E dore
+ * a quien trabaja un cultivo junto a la casa: solo se duerme mirando a la cama o la puerta.
+ */
+export function mirandoALaCama(estado: EstadoJuego): boolean {
+  const c = casillaDeEnfrente(estado.personaje)
+  return [casillaDeCama(estado), casillaDePuerta(estado)].some((k) => k.x === c.x && k.y === c.y)
 }
