@@ -62,8 +62,7 @@ export function serializarDocumento(estado: EstadoJuego, guardadoEn: number): st
 }
 
 export type Lectura =
-  | { readonly tipo: 'ok'; readonly documento: Documento }
-  | { readonly tipo: 'corrupta' }
+  { readonly tipo: 'ok'; readonly documento: Documento } | { readonly tipo: 'corrupta' }
 
 /** Parsea y comprueba forma y suma de control. No mira la versión (eso es cosa de las migraciones). */
 export function leerDocumento(texto: string | undefined): Lectura {
