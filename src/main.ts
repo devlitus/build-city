@@ -20,8 +20,13 @@ import { edificioElegido } from './juego/edificio-elegido'
 import { instalarEleccionSemilla } from './juego/semillas'
 import { instalarTeclaModo } from './juego/modo'
 import { instalarTeclasTiempo } from './juego/tiempo'
-import { avisoGuardado } from './juego/aviso-guardado'
-import { guardadoDelNavegador } from './juego/partida'
+import { avisoGuardado, type AvisoGuardadoActual } from './juego/aviso-guardado'
+import {
+  CLAVE_CONTINUAR_AL_RECARGAR,
+  crearControlArchivo,
+  descargarJson,
+} from './juego/archivo-partida'
+import { cargarPartida, guardadoDelNavegador, hayPartida } from './juego/partida'
 import { instalarAutoguardado } from './save/autoguardado'
 import { montarTitulo, montarUi } from './ui/montar'
 import type { CamaraDepuracion } from './world/camaras/depuracion'
@@ -94,7 +99,24 @@ function iniciarPartida(contenedor: HTMLElement, estado: EstadoJuego): void {
   const teclas = crearTeclas()
   instalarEntrada(window, teclas)
   const ui = document.getElementById('ui')
-  if (ui) montarUi(ui, almacen)
+  if (ui) {
+    montarUi(
+      ui,
+      almacen,
+      crearControlArchivo({
+        guardado: guardadoDelNavegador(),
+        estadoActual: () => almacen.estado,
+        ahora: () => Date.now(),
+        descargar: descargarJson,
+        // Reiniciar en caliente exigiría desmontar escena, bucle y oyentes (aún sin teardown):
+        // se recarga la página y el título continúa solo con la partida recién guardada.
+        alAplicar: () => {
+          sessionStorage.setItem(CLAVE_CONTINUAR_AL_RECARGAR, '1')
+          location.reload()
+        },
+      }),
+    )
+  }
   enlazarAjustes(canalAjustes, {
     almacen,
     escena,
@@ -130,25 +152,111 @@ function iniciarPartida(contenedor: HTMLElement, estado: EstadoJuego): void {
   })
 }
 
-const contenedor = document.getElementById('juego')
-if (contenedor) {
+interface Cargada {
+  readonly estado: EstadoJuego
+  /** Avisos de la carga (copias dañadas): se publican cuando ya está montado el HUD. */
+  readonly avisos: readonly AvisoGuardadoActual[]
+}
+
+/** Carga la partida guardada; si falla avisa y devuelve `undefined` (el título sigue). */
+async function cargarOAvisar(): Promise<Cargada | undefined> {
+  const avisos: AvisoGuardadoActual[] = []
+  try {
+    const estado = await cargarPartida(guardadoDelNavegador(), (a) => avisos.push(a))
+    return { estado, avisos }
+  } catch {
+    avisoGuardado.publicar({ clave: 'guardado.falloCarga', valores: {} })
+    return undefined
+  }
+}
+
+/** ¿Hay marca de «continuar al recargar»? La quita al leerla. Tolera `sessionStorage` bloqueado. */
+function tomarMarcaRecarga(): boolean {
+  try {
+    const hay = sessionStorage.getItem(CLAVE_CONTINUAR_AL_RECARGAR) !== null
+    if (hay) sessionStorage.removeItem(CLAVE_CONTINUAR_AL_RECARGAR)
+    return hay
+  } catch {
+    return false
+  }
+}
+
+async function arrancar(contenedor: HTMLElement): Promise<void> {
   Object.assign(contenedor.style, { position: 'fixed', inset: '0' })
   const ui = document.getElementById('ui')
+  // Cerrojo: tras elegir (continuar o nueva) no se admite otra elección hasta saber si falló.
+  let eligiendo = false
   const empezar = (estado: EstadoJuego): void => {
     iniciarPartida(contenedor, estado)
   }
   const nueva = (): void => empezar(crearEstadoInicial({ semilla: SEMILLA_PROVISIONAL }))
-  if (ui) {
-    const quitarTitulo = montarTitulo(ui, {
-      // Sin guardado real todavía: M8-T04 conectará puedeContinuar y alContinuar con la partida guardada.
-      puedeContinuar: false,
-      alContinuar: () => undefined,
+  if (!ui) {
+    nueva()
+    return
+  }
+
+  // Tras importar una partida en juego se recarga la página: se continúa sin pasar por el título.
+  if (tomarMarcaRecarga()) {
+    const cargada = await cargarOAvisar()
+    if (cargada) {
+      empezar(cargada.estado)
+      for (const a of cargada.avisos) avisoGuardado.publicar(a)
+      return
+    }
+  }
+
+  const puedeContinuar = await hayPartida()
+  const continuar = (cargada: Cargada): void => {
+    quitarTitulo()
+    canalAjustes.cerrar()
+    empezar(cargada.estado)
+    for (const a of cargada.avisos) avisoGuardado.publicar(a)
+  }
+  const quitarTitulo = montarTitulo(
+    ui,
+    {
+      puedeContinuar,
+      alContinuar: () => {
+        if (eligiendo) return
+        eligiendo = true
+        void cargarOAvisar().then((cargada) => {
+          if (cargada) continuar(cargada)
+          else eligiendo = false
+        })
+      },
       alNuevaPartida: () => {
+        if (eligiendo) return
+        eligiendo = true
         quitarTitulo()
         nueva()
       },
+    },
+    crearControlArchivo({
+      guardado: guardadoDelNavegador(),
+      ahora: () => Date.now(),
+      descargar: descargarJson,
+      alAplicar: (estado) => {
+        eligiendo = true
+        continuar({ estado, avisos: [] })
+      },
+    }),
+  )
+}
+
+const contenedor = document.getElementById('juego')
+if (contenedor) {
+  arrancar(contenedor).catch((error: unknown) => {
+    // Que un fallo al arrancar no deje la pantalla en blanco: título sin «Continuar».
+    console.error(error)
+    const ui = document.getElementById('ui')
+    if (!ui) return
+    const quitar = montarTitulo(ui, {
+      puedeContinuar: false,
+      alContinuar: () => undefined,
+      alNuevaPartida: () => {
+        quitar()
+        iniciarPartida(contenedor, crearEstadoInicial({ semilla: SEMILLA_PROVISIONAL }))
+      },
     })
-  } else {
-    nueva()
-  }
+  })
 }

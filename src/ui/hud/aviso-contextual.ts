@@ -61,6 +61,7 @@ export function avisoContextual(estado: EstadoJuego, cajaAbierta = false): strin
   const accion = accionDeE(estado, cajaAbierta).tipo
   if (accion === 'cerrar-caja') return t('aviso.cerrarCaja')
   if (accion === 'abrir-caja') return t('aviso.cajaEnvio')
+  if (accion === 'dormir') return t('aviso.dormir')
   const { personaje } = estado
   const objetivo = objetivoDelante(personaje, personaje.orientacion, estado)
   if (esHerramientaDeCultivo(estado.herramienta))

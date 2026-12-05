@@ -57,6 +57,14 @@ export interface EventoPlantaMarchita {
   readonly cultivo: (typeof CULTIVOS)[number]
 }
 
+/** Hecho: al cambiar de día, la planta de la casilla (x, y) maduró (ya se puede cosechar). */
+export interface EventoCultivoListo {
+  readonly tipo: 'cultivo-listo'
+  readonly x: number
+  readonly y: number
+  readonly cultivo: (typeof CULTIVOS)[number]
+}
+
 /** Hecho: se limpió la planta marchita de (x, y); la casilla queda arada. */
 export interface EventoMarchitaLimpiada {
   readonly tipo: 'marchita-limpiada'
@@ -233,11 +241,11 @@ export function limpiarMarchita(
  */
 export function crecerPlantas(estado: EstadoJuego): {
   readonly estado: EstadoJuego
-  readonly eventos: readonly EventoPlantaMarchita[]
+  readonly eventos: readonly (EventoPlantaMarchita | EventoCultivoListo)[]
 } {
   if (!tierraValida(estado)) return { estado, eventos: [] }
   const lado = ladoValle(estado.valle)
-  const eventos: EventoPlantaMarchita[] = []
+  const eventos: (EventoPlantaMarchita | EventoCultivoListo)[] = []
   const diaNuevo = { dia: estado.dia + 1 }
   const nuevaEstacion = fechaDe(estado).estacion !== fechaDe(diaNuevo).estacion
   const limite = CONFIG_CULTIVOS.tierra.diasSinRegarAHierba
@@ -268,6 +276,9 @@ export function crecerPlantas(estado: EstadoJuego): {
     if (nueva !== p) cambioPlantas = true
     if (nueva[5] === 1 && p[5] === 0 && cultivo) {
       eventos.push({ tipo: 'planta-marchita', x: p[0] % lado, y: Math.floor(p[0] / lado), cultivo })
+    }
+    if (nueva[5] === 0 && p[5] === 0 && cultivo && esMadura(nueva) && !esMadura(p)) {
+      eventos.push({ tipo: 'cultivo-listo', x: p[0] % lado, y: Math.floor(p[0] / lado), cultivo })
     }
     return nueva
   })

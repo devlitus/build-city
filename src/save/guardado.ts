@@ -1,7 +1,7 @@
-import { VERSION_FORMATO, type EstadoJuego } from '../core'
+import type { EstadoJuego } from '../core'
 import type { AlmacenPartidas } from './almacen'
 import { ErrorGuardado, leerDocumento, serializarDocumento, type Documento } from './documento'
-import { migrar } from './migraciones'
+import { estadoDeDocumento } from './validacion'
 
 /** Las tres copias rotativas: cada guardado pisa la más antigua. */
 export const RANURAS: readonly string[] = ['partida-1', 'partida-2', 'partida-3']
@@ -80,14 +80,8 @@ export function crearGuardado(almacen: AlmacenPartidas, ahora: () => number): Gu
       if (mejor === undefined) {
         throw new ErrorGuardado('todas-corruptas', 'Todas las copias de la partida están dañadas.')
       }
-      const estado = migrar(mejor.documento.estado, mejor.documento.version)
-      if (estado['versionFormato'] !== VERSION_FORMATO) {
-        throw new ErrorGuardado(
-          'estado-invalido',
-          'La partida guardada no tiene un formato válido.',
-        )
-      }
-      return { estado: estado as unknown as EstadoJuego, copiasCorruptas, ranura: mejor.ranura }
+      const estado = estadoDeDocumento(mejor.documento)
+      return { estado, copiasCorruptas, ranura: mejor.ranura }
     },
   }
 }

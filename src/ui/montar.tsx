@@ -11,7 +11,7 @@ import { Reloj } from './hud/Reloj'
 import { Herramientas } from './hud/Herramientas'
 import { Avisos } from './hud/Avisos'
 import { Aviso } from './hud/Aviso'
-import { Desmayo } from './hud/Desmayo'
+import { ResumenDia } from './ResumenDia'
 import { AvisoGuardado } from './hud/AvisoGuardado'
 import { avisoGuardado } from '../juego/aviso-guardado'
 
@@ -36,6 +36,7 @@ import { trazoPlano } from '../juego/trazo-plano'
 import { Trazo } from './plano/Trazo'
 import { Acciones } from './plano/Acciones'
 import { Ajustes } from './Ajustes'
+import type { ControlArchivo } from '../juego/archivo-partida'
 import { Titulo, type PropiedadesTitulo } from './Titulo'
 import { canalAjustes } from '../juego/ajustes'
 
@@ -49,7 +50,11 @@ function aplicarPaleta(contenedor: HTMLElement): void {
 }
 
 /** Monta el HUD en `contenedor` (`#ui`). Los colores salen de la paleta como variables CSS. */
-export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void {
+export function montarUi(
+  contenedor: HTMLElement,
+  almacen: FuenteDespacho,
+  archivo?: ControlArchivo,
+): void {
   aplicarPaleta(contenedor)
   contenedor.style.pointerEvents = 'none'
   render(
@@ -59,7 +64,7 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
       <Avisos almacen={almacen} />
       <Aviso almacen={almacen} caja={panelCaja} />
       <Estado almacen={almacen} />
-      <Desmayo almacen={almacen} />
+      <ResumenDia almacen={almacen} />
       <PanelCaja almacen={almacen} canal={panelCaja} />
       <AvisoGuardado canal={avisoGuardado} />
       <PanelParcela almacen={almacen} canal={seleccionParcela} />
@@ -72,7 +77,7 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
         edicion={edicionPlano}
       />
       <Acciones almacen={almacen} canal={edicionPlano} herramienta={herramientaPlano} />
-      <Ajustes canal={canalAjustes} />
+      <Ajustes canal={canalAjustes} archivo={archivo} />
     </>,
     contenedor,
   )
@@ -82,13 +87,15 @@ export function montarUi(contenedor: HTMLElement, almacen: FuenteDespacho): void
 export function montarTitulo(
   contenedor: HTMLElement,
   props: Omit<PropiedadesTitulo, 'canalAjustes'>,
+  archivo?: ControlArchivo,
 ): () => void {
   aplicarPaleta(contenedor)
   contenedor.style.pointerEvents = 'none'
   render(
     <>
       <Titulo {...props} canalAjustes={canalAjustes} />
-      <Ajustes canal={canalAjustes} />
+      <AvisoGuardado canal={avisoGuardado} />
+      <Ajustes canal={canalAjustes} archivo={archivo} />
     </>,
     contenedor,
   )

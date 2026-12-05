@@ -5,6 +5,8 @@ import {
   type Ajustes as DatosAjustes,
   type CanalAjustes,
 } from '../juego/ajustes'
+import type { ControlArchivo } from '../juego/archivo-partida'
+import { SeccionArchivo } from './SeccionArchivo'
 import { t } from './textos'
 
 const FUENTE = '"Inter", "Segoe UI", system-ui, sans-serif'
@@ -21,7 +23,14 @@ function Fila({ children }: { readonly children: preact.ComponentChildren }) {
  * Panel de ajustes (sobre el título o la partida). Solo dibuja y envía los cambios al canal, que
  * los guarda y los aplica a la partida. Colores: variables `--ui-*`.
  */
-export function Ajustes({ canal }: { readonly canal: CanalAjustes }) {
+export function Ajustes({
+  canal,
+  archivo,
+}: {
+  readonly canal: CanalAjustes
+  /** Exportar e importar partida; sin él, el panel no los ofrece. */
+  readonly archivo?: ControlArchivo | undefined
+}) {
   const [, volverADibujar] = useState(0)
   useEffect(() => canal.suscribir(() => volverADibujar((n) => n + 1)), [canal])
 
@@ -130,6 +139,7 @@ export function Ajustes({ canal }: { readonly canal: CanalAjustes }) {
             {t('ajustes.pausarEnPlano')}
           </span>
         </Fila>
+        {archivo && <SeccionArchivo control={archivo} />}
         <button
           type="button"
           onClick={cerrar}

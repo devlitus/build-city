@@ -150,10 +150,23 @@
   "desmayo": {
     "etiqueta": "Te has desmayado de cansancio"
   },
+  "resumen": {
+    "etiqueta": "Resumen del día",
+    "titulo": "Ha amanecido",
+    "tituloDesmayo": "Te desmayaste de cansancio",
+    "nada": "Una noche tranquila.",
+    "venta": "Venta cobrada: {n} monedas",
+    "ventaLinea": "{cantidad} × {objeto} · {subtotal} monedas",
+    "obra": "Obra terminada: {edificio} × {n}",
+    "listo": "Listo para cosechar: {cultivo} × {n}",
+    "marchita": "Marchitas: {cultivo} × {n}",
+    "continuar": "Continuar (Intro / E / Espacio)"
+  },
   "guardado": {
     "copiaCorrupta": "Una copia de la partida estaba dañada: se ha cargado la anterior.",
     "copiasCorruptas": "{n} copias de la partida estaban dañadas: se ha cargado la más reciente intacta.",
-    "fallo": "No se pudo guardar la partida."
+    "fallo": "No se pudo guardar la partida.",
+    "falloCarga": "No se pudo cargar la partida guardada."
   },
   "avisos": {
     "plantonPerdido": "Mochila llena: el plantón se ha perdido.",
@@ -173,6 +186,7 @@
     "plantarPlanton": "E — Plantar plantón",
     "cajaEnvio": "E — Caja de envío",
     "cerrarCaja": "E — Cerrar",
+    "dormir": "E — Dormir",
     "cansancio": "Estás demasiado cansado",
     "comprarParaTalar": "Compra esta parcela para talar (Tab → Modo Plano)",
     "comprarParaPicar": "Compra esta parcela para picar (Tab → Modo Plano)",
@@ -256,5 +270,24 @@
     "calidadAyuda": "Sombras, distancia de dibujo y hierba. Se aplica al instante.",
     "volumen": "Volumen",
     "pausarEnPlano": "Pausar el tiempo en Modo Plano"
+  },
+  "archivo": {
+    "titulo": "Copia de la partida",
+    "exportar": "Exportar partida",
+    "importar": "Importar partida",
+    "resumen": "Archivo válido: día {dia}, {dinero} monedas.",
+    "advertencia": "Si continúas, sustituirá la partida actual.",
+    "confirmar": "Sustituir partida",
+    "cancelar": "Cancelar",
+    "falloGuardar": "No se pudo guardar la partida importada. No se ha cambiado nada.",
+    "motivo": {
+      "demasiado-grande": "El archivo es demasiado grande para ser una partida.",
+      "ilegible": "No se pudo leer el archivo.",
+      "json-roto": "El archivo no es un JSON válido.",
+      "formato-ajeno": "El archivo no es una partida de Raíces 3D.",
+      "danado": "El archivo está dañado o fue modificado (la suma de control no coincide).",
+      "version-futura": "La partida es de una versión más nueva del juego.",
+      "estado-invalido": "El archivo no contiene una partida válida o es de una versión que ya no se admite."
+    }
   }
 }
